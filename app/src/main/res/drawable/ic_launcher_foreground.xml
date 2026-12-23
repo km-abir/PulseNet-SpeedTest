@@ -1,0 +1,50 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Full 240-deg speedometer track (150 deg to 30 deg, center 54.0,53.3, R=23.5) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M33.648,65.050 A23.5,23.5 0 1,1 74.352,65.050"
+        android:strokeColor="#34343B"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+
+    <!-- Concentric active white arc (150 deg to 315 deg, aligned with needle) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M33.648,65.050 A23.5,23.5 0 0,1 70.617,36.683"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+
+    <!-- Minimal symmetrical cardinal ticks (180, 270, 0 deg; zero needle collision) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M35.50,53.30 L37.70,53.30 M54.00,34.80 L54.00,37.00 M72.50,53.30 L70.30,53.30"
+        android:strokeColor="#6E6E78"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+
+    <!-- Precision tapered needle pointing to 315 deg (embedded in hub ring wall, outside center hole) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54.955,49.729 L64.041,41.845 A1.0,1.0 0 0,1 65.455,41.845 A1.0,1.0 0 0,1 65.455,43.259 L57.571,52.345 Z" />
+
+    <!-- Centered hub ring with genuine transparent cutout (outer R=4.3, inner R=2.0) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54.0,49.0 A4.3,4.3 0 1,0 54.0,57.6 A4.3,4.3 0 1,0 54.0,49.0 Z M54.0,51.3 A2.0,2.0 0 1,0 54.0,55.3 A2.0,2.0 0 1,0 54.0,51.3 Z" />
+
+    <!-- Symmetrical PulseNet heartbeat waveform centered at x=54.0 -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M39.5,72.8 L47.0,72.8 L50.5,66.8 L57.5,78.8 L61.0,72.8 L68.5,72.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.8" />
+</vector>

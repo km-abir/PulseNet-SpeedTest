@@ -1,0 +1,19 @@
+*.iml
+.gradle/
+.idea/
+.DS_Store
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Local config & release signing secrets
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+release-backup/
