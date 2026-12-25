@@ -10,9 +10,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,11 +25,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pulsenet.speedtest.data.CellularInfo
 import com.pulsenet.speedtest.data.GameCacheResult
 import com.pulsenet.speedtest.data.GameCacheStatus
+import com.pulsenet.speedtest.data.NatStatus
 import com.pulsenet.speedtest.data.PrivateDnsMode
 import com.pulsenet.speedtest.data.PulseCatalog
 import com.pulsenet.speedtest.data.SignalQuality
@@ -109,7 +109,7 @@ fun QualityScreen(
                 .background(MaterialTheme.colorScheme.background)
                 .statusBarsPadding()
                 .padding(horizontal = 16.dp)
-                .padding(top = 10.dp, bottom = 8.dp)
+                .padding(top = 10.dp, bottom = 10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -119,7 +119,7 @@ fun QualityScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = s.qualityTitle,
-                        style = MaterialTheme.typography.headlineLarge,
+                        style = MaterialTheme.typography.headlineMedium,
                         color = p.primaryText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -142,7 +142,7 @@ fun QualityScreen(
                 }
             }
         }
-        HorizontalDivider(color = p.divider.copy(alpha = 0.55f))
+        HorizontalDivider(thickness = 0.5.dp, color = p.divider)
 
         Column(
             modifier = Modifier
@@ -213,10 +213,9 @@ fun QualityScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .background(p.surfaceNested)
-                            .border(BorderStroke(1.dp, p.border), RoundedCornerShape(10.dp))
-                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -336,9 +335,8 @@ fun QualityScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(p.surfaceNested)
-                            .border(BorderStroke(1.dp, p.statusWarn.copy(alpha = 0.6f)), RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(p.statusWarn.copy(alpha = 0.11f))
                             .tactileClick(pressedScale = 0.985f, onClick = openLocationSettings)
                             .padding(horizontal = 12.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -358,7 +356,7 @@ fun QualityScreen(
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
-                HorizontalDivider(color = p.divider)
+                HorizontalDivider(thickness = 0.5.dp, color = p.divider)
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // Wi-Fi SSID row with tappable Location Settings action when GPS toggle is OFF
@@ -374,9 +372,8 @@ fun QualityScreen(
                     if (router.ssidStatus == SsidStatus.LOCATION_SERVICES_OFF) {
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(10.dp))
                                 .background(p.statusWarn.copy(alpha = 0.16f))
-                                .border(BorderStroke(1.dp, p.statusWarn.copy(alpha = 0.5f)), RoundedCornerShape(8.dp))
                                 .tactileClick(pressedScale = 0.96f, onClick = openLocationSettings)
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
@@ -411,9 +408,8 @@ fun QualityScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .background(p.surfaceNested)
-                        .border(BorderStroke(1.dp, p.border), RoundedCornerShape(10.dp))
                         .tactileClick(pressedScale = 0.985f) { showGigabitGuide = !showGigabitGuide }
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -555,7 +551,12 @@ fun QualityScreen(
             DetailRow(s.connection, net.connectionType)
             DetailRow(
                 s.natStatus,
-                if (net.isCgnatLikely) s.natCgnat else if (net.publicIp != "—") s.natRealIp else "—"
+                when (net.natStatus) {
+                    NatStatus.CGNAT_SHARED -> s.natCgnat
+                    NatStatus.BEHIND_ROUTER_NAT -> s.natRouter
+                    NatStatus.DIRECT_PUBLIC_IP -> s.natRealIp
+                    NatStatus.UNKNOWN -> "—"
+                }
             )
             DetailRow(s.ipv6Support, if (net.hasIpv6) s.supported else s.ipv4Only)
             DetailRow(
@@ -635,9 +636,8 @@ fun QualityScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 10.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(p.surfaceNested)
-                            .border(BorderStroke(1.dp, p.statusWarn.copy(alpha = 0.6f)), RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(p.statusWarn.copy(alpha = 0.11f))
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -694,7 +694,7 @@ fun QualityScreen(
                             StatusDot(
                                 color = when {
                                     !node.checked -> p.tertiaryText
-                                    node.isOnline && node.pingMs <= 30 -> p.statusGood
+                                    node.isOnline && node.pingMs <= 40 -> p.statusGood
                                     node.isOnline -> p.statusWarn
                                     else -> p.secondaryText
                                 }
@@ -714,7 +714,7 @@ fun QualityScreen(
                             fontWeight = FontWeight.SemiBold,
                             color = when {
                                 !node.checked -> p.tertiaryText
-                                node.isOnline && node.pingMs <= 30 -> p.statusGood
+                                node.isOnline && node.pingMs <= 40 -> p.statusGood
                                 node.isOnline -> p.statusWarn
                                 else -> p.secondaryText
                             }
@@ -761,10 +761,9 @@ private fun CellularNetworkTowerCard(
                     if (cellular.simSlotLabel.isNotBlank()) {
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .background(p.surfaceNested)
-                                .border(BorderStroke(1.dp, p.border), RoundedCornerShape(6.dp))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                .padding(horizontal = 7.dp, vertical = 2.dp)
                         ) {
                             Text(
                                 text = cellular.simSlotLabel,
@@ -823,9 +822,8 @@ private fun CellularCardBody(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 12.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(p.surfaceNested)
-                .border(BorderStroke(1.dp, p.statusWarn.copy(alpha = 0.6f)), RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(12.dp))
+                .background(p.statusWarn.copy(alpha = 0.11f))
                 .tactileClick(pressedScale = 0.985f, onClick = onRequestPermissions)
                 .padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -845,9 +843,8 @@ private fun CellularCardBody(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 12.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(p.surfaceNested)
-                .border(BorderStroke(1.dp, p.statusWarn.copy(alpha = 0.6f)), RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(12.dp))
+                .background(p.statusWarn.copy(alpha = 0.11f))
                 .tactileClick(pressedScale = 0.985f, onClick = onOpenLocationSettings)
                 .padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -913,10 +910,9 @@ private fun CellularCardBody(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(p.surfaceNested)
-                .border(BorderStroke(1.dp, p.border), RoundedCornerShape(10.dp))
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 9.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -951,7 +947,7 @@ private fun CellularCardBody(
     }
 
     Spacer(modifier = Modifier.height(10.dp))
-    HorizontalDivider(color = p.divider)
+    HorizontalDivider(thickness = 0.5.dp, color = p.divider)
     Spacer(modifier = Modifier.height(8.dp))
 
     val carrierCombined = buildString {
@@ -967,8 +963,11 @@ private fun CellularCardBody(
     val distanceText = when {
         cellular.estimatedDistanceMeters != null && cellular.timingAdvance != null -> {
             val m = cellular.estimatedDistanceMeters
-            if (m < 1000) "~$m m (TA ${cellular.timingAdvance})"
-            else String.format(Locale.US, "~%.2f km (TA %d)", m / 1000.0, cellular.timingAdvance)
+            when {
+                m == 0 -> "<78 m (TA 0)"
+                m < 1000 -> "~$m m (TA ${cellular.timingAdvance})"
+                else -> String.format(Locale.US, "~%.2f km (TA %d)", m / 1000.0, cellular.timingAdvance)
+            }
         }
         else -> s.cellularUnavailableModem
     }
@@ -1015,10 +1014,16 @@ private fun GameCachePlatformRow(
         result.status != GameCacheStatus.CHECKING &&
         result.domainDetails.isNotEmpty()
 
+    val activeBadgeText = when {
+        result.cacheSource.isNotBlank() && result.tcpRttMs > 0.0 ->
+            "${result.cacheSource} · ${formatLatencyMs(result.tcpRttMs, s.naLabel)}"
+        result.cacheSource.isNotBlank() -> result.cacheSource
+        else -> s.gameCacheActive
+    }
     val (badgeColor, badgeText) = when (result.status) {
         GameCacheStatus.UNTESTED -> p.tertiaryText to s.untestedLabel
         GameCacheStatus.CHECKING -> p.accent to s.statusChecking
-        GameCacheStatus.CACHE_ACTIVE -> p.statusGood to s.gameCacheActive
+        GameCacheStatus.CACHE_ACTIVE -> p.statusGood to activeBadgeText
         GameCacheStatus.CACHE_UNREACHABLE -> p.statusWarn to s.gameCacheUnreachable
         GameCacheStatus.NO_LOCAL_CACHE -> p.secondaryText to s.gameCacheNone
     }
@@ -1031,9 +1036,8 @@ private fun GameCachePlatformRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(p.surfaceNested)
-            .border(BorderStroke(1.dp, p.border), RoundedCornerShape(10.dp))
             .tactileClick(enabled = hasDetails, pressedScale = 0.985f, onClick = onToggle)
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
@@ -1103,7 +1107,8 @@ private fun GameCachePlatformRow(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = badgeColor,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -1116,12 +1121,12 @@ private fun GameCachePlatformRow(
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider(color = p.divider)
+                HorizontalDivider(thickness = 0.5.dp, color = p.divider)
                 Spacer(modifier = Modifier.height(6.dp))
                 result.domainDetails.forEach { d ->
                     val ipPart = buildString {
                         append("ISP ${d.ispDnsIp.ifBlank { "—" }}")
-                        if (d.isPrivateIp) append(" (Private)")
+                        if (d.cacheSource.isNotBlank()) append(" (${d.cacheSource})")
                         append(" · DoH ${d.dohIp.ifBlank { "—" }}")
                     }
                     val probePart = buildString {
@@ -1175,7 +1180,9 @@ private fun ScoreRow(
                 .height(4.dp)
                 .clip(RoundedCornerShape(4.dp)),
             color = p.accent,
-            trackColor = p.surfaceNested
+            trackColor = p.surfaceNested,
+            gapSize = 0.dp,
+            drawStopIndicator = {}
         )
     }
 }
@@ -1191,16 +1198,34 @@ private fun RouterHighlightTile(
     val p = LocalPulsePalette.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(p.surfaceNested)
-            .border(BorderStroke(1.dp, p.border), RoundedCornerShape(12.dp))
             .padding(horizontal = 10.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = p.tertiaryText, maxLines = 1)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = p.tertiaryText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         Spacer(modifier = Modifier.height(3.dp))
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = accent, maxLines = 1)
-        Text(sub, style = MaterialTheme.typography.labelSmall, color = p.secondaryText, maxLines = 1)
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = accent,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = sub,
+            style = MaterialTheme.typography.labelSmall,
+            color = p.secondaryText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -1229,7 +1254,11 @@ private fun DetailRow(label: String, value: String) {
             text = value,
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.SemiBold,
-            color = p.primaryText
+            color = p.primaryText,
+            textAlign = TextAlign.End,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
         )
     }
 }

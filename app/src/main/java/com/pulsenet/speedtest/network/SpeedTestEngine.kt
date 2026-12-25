@@ -60,14 +60,39 @@ class SpeedTestEngine {
 
     private val throughputDispatcher = Dispatcher().apply {
         maxRequests = 64
-        maxRequestsPerHost = 16
+        maxRequestsPerHost = 24
+    }
+
+    private val tunedSocketFactory = object : javax.net.SocketFactory() {
+        private val delegate = getDefault()
+
+        private fun tune(socket: Socket): Socket {
+            runCatching {
+                // Keep SO_RCVBUF/SO_SNDBUF unset so Linux kernel TCP Dynamic Right-Sizing
+                // stays unlocked (setting them locks SOCK_RCVBUF_LOCK/SOCK_SNDBUF_LOCK and
+                // caps high-BDP international throughput on Android 12–16).
+                socket.tcpNoDelay = true
+            }
+            return socket
+        }
+
+        override fun createSocket(): Socket = tune(delegate.createSocket())
+        override fun createSocket(host: String, port: Int): Socket =
+            tune(delegate.createSocket(host, port))
+        override fun createSocket(host: String, port: Int, localHost: InetAddress, localPort: Int): Socket =
+            tune(delegate.createSocket(host, port, localHost, localPort))
+        override fun createSocket(host: InetAddress, port: Int): Socket =
+            tune(delegate.createSocket(host, port))
+        override fun createSocket(address: InetAddress, port: Int, localAddress: InetAddress, localPort: Int): Socket =
+            tune(delegate.createSocket(address, port, localAddress, localPort))
     }
 
     // Force HTTP/1.1 so parallel workers open independent TCP sockets (no HTTP/2 single-socket HOL blocking)
     private val client = OkHttpClient.Builder()
         .protocols(listOf(Protocol.HTTP_1_1))
+        .socketFactory(tunedSocketFactory)
         .dispatcher(throughputDispatcher)
-        .connectionPool(ConnectionPool(16, 30, TimeUnit.SECONDS))
+        .connectionPool(ConnectionPool(24, 30, TimeUnit.SECONDS))
         .connectTimeout(7, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .writeTimeout(15, TimeUnit.SECONDS)
@@ -87,6 +112,8 @@ class SpeedTestEngine {
     private val browserUserAgent =
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
+    private val resolvedUrlCache = java.util.concurrent.ConcurrentHashMap<String, Pair<String, Long>>()
+
     private val cancelled = AtomicBoolean(false)
     private val activeCalls = CopyOnWriteArrayList<Call>()
 
@@ -102,7 +129,7 @@ class SpeedTestEngine {
 
     private class SlidingWindowTracker(
         startNs: Long,
-        private val windowNs: Long = 750_000_000L
+        private val windowNs: Long = 1_000_000_000L
     ) {
         private val samples = ArrayDeque<Pair<Long, Long>>().apply {
             addLast(startNs to 0L)
@@ -127,7 +154,7 @@ class SpeedTestEngine {
     ): Double {
         return if (steadyRates.size >= 4) {
             val sorted = steadyRates.sorted()
-            val trimLow = (sorted.size * 0.20).toInt()
+            val trimLow = (sorted.size * 0.30).toInt()
             val trimHigh = max(trimLow + 1, sorted.size - (sorted.size * 0.10).toInt())
             sorted.subList(trimLow, trimHigh).average()
         } else if (steadyRates.isNotEmpty()) {
@@ -149,13 +176,17 @@ class SpeedTestEngine {
         val clampedDurationMs = durationSec.coerceIn(5, 15) * 1000L
         val threads = parallelThreads.coerceIn(1, 8)
 
-        // Pre-verify download URL (must return HTTP 200..299 with real payload, otherwise cleanly fail over)
+        // Emit PING immediately so the UI reacts the instant GO is tapped
+        onUpdate(SpeedProgressUpdate(phase = TestPhase.PING, progressFraction = 0.04f))
+
+        // Pre-verify download URL with fast timeouts & short-lived cache (must return HTTP 200..299 with real payload)
         val activeDownloadUrl = resolveWorkingDownloadUrl(server)
         val activePingUrl = if (activeDownloadUrl == server.downloadUrl) server.pingUrl else activeDownloadUrl
+        if (cancelled.get()) throw CancellationException("Cancelled")
 
         // 1. IDLE PING, JITTER, PACKET LOSS (TCP connect RTT primary, ICMP + HTTP Range fallbacks)
-        onUpdate(SpeedProgressUpdate(phase = TestPhase.PING, progressFraction = 0.05f))
-        val pingStats = measurePingSeries(activePingUrl, count = 8)
+        onUpdate(SpeedProgressUpdate(phase = TestPhase.PING, progressFraction = 0.07f))
+        val pingStats = measurePingSeries(activePingUrl, count = 6)
         if (cancelled.get()) throw CancellationException("Cancelled")
 
         onUpdate(
@@ -193,9 +224,15 @@ class SpeedTestEngine {
                 }
             } else null
 
-            val workers = (0 until threads).map { workerIdx ->
+            val dlThreads = if (server.category == SpeedCategory.RAW_INTL && pingStats.avgMs >= 30.0 && threads in 4..7) {
+                8
+            } else {
+                threads
+            }
+
+            val workers = (0 until dlThreads).map { workerIdx ->
                 async(Dispatchers.IO) {
-                    if (workerIdx > 0) delay(workerIdx * 90L)
+                    if (workerIdx > 0) delay(workerIdx * 20L)
                     val buf = ByteArray(64 * 1024)
                     while (!cancelled.get() && dlRunning.get()) {
                         val elapsedMs = (System.nanoTime() - dlStartNs) / 1_000_000L
@@ -237,6 +274,7 @@ class SpeedTestEngine {
             }
 
             val dlTracker = SlidingWindowTracker(dlStartNs)
+            val dlWarmupMs = if (pingStats.avgMs >= 35.0 && clampedDurationMs >= 7000L) 2000L else 1200L
             var smoothedMbps = 0.0
             var hasNonZero = false
             var lastBucketMs = 0L
@@ -262,7 +300,7 @@ class SpeedTestEngine {
                     }
                 }
 
-                if (elapsedMs >= 1000L && elapsedMs - lastBucketMs >= 250L && windowMbps > 0.0) {
+                if (elapsedMs >= dlWarmupMs && elapsedMs - lastBucketMs >= 250L && windowMbps > 0.0) {
                     intervalRates.add(windowMbps)
                     lastBucketMs = elapsedMs
                 }
@@ -318,24 +356,37 @@ class SpeedTestEngine {
         }
 
         // 3. UPLOAD TEST
-        val uploadTarget = server.uploadUrl ?: "https://speed.cloudflare.com/__up"
+        val primaryUpload = resolveWorkingUploadUrl(server, activeDownloadUrl)
+        val fallbackUpload = if (server.category == SpeedCategory.RAW_INTL &&
+            !primaryUpload.contains("sin1-sgp.speedtest.network.ovh.net", ignoreCase = true)
+        ) {
+            "https://sin1-sgp.speedtest.network.ovh.net/speedtest/upload"
+        } else {
+            "https://speed.cloudflare.com/__up"
+        }
+        val isIspServerUpload = primaryUpload.contains(":8080/upload", ignoreCase = true)
         val ulSamples = mutableListOf<SpeedSample>()
         val ulBytesTotal = AtomicLong(0L)
         val ulRunning = AtomicBoolean(true)
-        val ulDurationMs = (clampedDurationMs * 0.85).toLong().coerceAtLeast(4500L)
+        val ulDurationMs = (clampedDurationMs * 0.90).toLong().coerceAtLeast(5000L)
         val ulStartNs = System.nanoTime()
-        val ulThreads = min(threads, 4)
+        val ulThreads = if (server.category == SpeedCategory.RAW_INTL && pingStats.avgMs >= 30.0 && threads >= 4) {
+            6
+        } else {
+            min(threads, 4)
+        }
 
         val ulResultMbps = coroutineScope {
             // Single shared read-only 64 KB buffer reused across all upload chunks (zero per-write allocation)
             val payloadChunk = ByteArray(64 * 1024) { 0x5A }
-            val chunkTargetBytes = 16 * 1024 * 1024L
+            val chunkTargetBytes = if (isIspServerUpload) 16 * 1024 * 1024L else 32 * 1024 * 1024L
             val flushBatchBytes = 256 * 1024L
             val octetMediaType = "application/octet-stream".toMediaType()
+            val useFallbackUpload = AtomicBoolean(false)
 
             val workers = (0 until ulThreads).map { workerIdx ->
                 async(Dispatchers.IO) {
-                    if (workerIdx > 0) delay(workerIdx * 140L)
+                    if (workerIdx > 0) delay(workerIdx * 40L)
                     val reusableBody = object : RequestBody() {
                         override fun contentType() = octetMediaType
                         override fun contentLength() = chunkTargetBytes
@@ -360,22 +411,38 @@ class SpeedTestEngine {
                             }
                         }
                     }
+                    var consecutiveErrors = 0
                     while (!cancelled.get() && ulRunning.get()) {
                         val elapsedMs = (System.nanoTime() - ulStartNs) / 1_000_000L
                         if (elapsedMs >= ulDurationMs) break
+                        val targetUrl = if (useFallbackUpload.get()) fallbackUpload else primaryUpload
                         var call: Call? = null
                         try {
+                            val sep = if (targetUrl.contains("?")) "&" else "?"
+                            val reqUrl = if (targetUrl.contains("/upload")) "${targetUrl}${sep}nocache=${System.nanoTime()}_$workerIdx" else targetUrl
                             val req = Request.Builder()
-                                .url(uploadTarget)
+                                .url(reqUrl)
                                 .post(reusableBody)
                                 .header("User-Agent", browserUserAgent)
                                 .header("Cache-Control", "no-cache")
                                 .build()
                             call = client.newCall(req)
                             activeCalls.add(call)
-                            call.execute().use { resp -> resp.body?.close() }
+                            call.execute().use { resp ->
+                                if (!resp.isSuccessful && !useFallbackUpload.get() && targetUrl != fallbackUpload) {
+                                    consecutiveErrors++
+                                    if (consecutiveErrors >= 2) useFallbackUpload.set(true)
+                                } else {
+                                    consecutiveErrors = 0
+                                }
+                                resp.body?.close()
+                            }
                         } catch (_: Exception) {
                             if (!ulRunning.get() || cancelled.get()) break
+                            consecutiveErrors++
+                            if (consecutiveErrors >= 2 && targetUrl != fallbackUpload) {
+                                useFallbackUpload.set(true)
+                            }
                             delay(90)
                         } finally {
                             if (call != null) activeCalls.remove(call)
@@ -411,7 +478,8 @@ class SpeedTestEngine {
                     }
                 }
 
-                if (elapsedMs >= 1200L && elapsedMs - lastBucketMs >= 250L && windowMbps > 0.0) {
+                val ulWarmupMs = if (pingStats.avgMs >= 35.0 && ulDurationMs >= 6000L) 1800L else 1200L
+                if (elapsedMs >= ulWarmupMs && elapsedMs - lastBucketMs >= 250L && windowMbps > 0.0) {
                     ulRates.add(windowMbps)
                     lastBucketMs = elapsedMs
                 }
@@ -526,26 +594,57 @@ class SpeedTestEngine {
     }
 
     /**
+     * Aligns upload URL scheme with resolved download URL if an ISP server required HTTP fallback
+     * (e.g., self-hosted port 8080 ISP servers without matching TLS certs).
+     */
+    private fun resolveWorkingUploadUrl(server: SpeedServer, resolvedDownloadUrl: String): String {
+        val raw = server.uploadUrl?.takeIf { it.toHttpUrlOrNull() != null }
+            ?: return "https://speed.cloudflare.com/__up"
+        val dlParsed = resolvedDownloadUrl.toHttpUrlOrNull()
+        val ulParsed = raw.toHttpUrlOrNull()
+        if (dlParsed != null && ulParsed != null &&
+            dlParsed.host.equals(ulParsed.host, ignoreCase = true) &&
+            dlParsed.scheme == "http" && ulParsed.scheme == "https"
+        ) {
+            return raw.replaceFirst("https://", "http://", ignoreCase = true)
+        }
+        return raw
+    }
+
+    /**
      * Probes the primary download URL with a tiny byte-range GET; if it fails or returns
      * non-2xx (like a 403 or tiny HTML error), automatically switches to the verified fallback.
      */
     private fun resolveWorkingDownloadUrl(server: SpeedServer): String {
+        val cacheKey = "${server.id}|${server.downloadUrl}"
+        val now = System.currentTimeMillis()
+        resolvedUrlCache[cacheKey]?.let { (cachedUrl, cachedAt) ->
+            if (now - cachedAt < 5 * 60_000L) return cachedUrl
+        }
+
+        val defaultFallback = if (server.category == SpeedCategory.RAW_INTL) {
+            "https://sin1-sgp.speedtest.network.ovh.net/speedtest/downloading"
+        } else {
+            "https://speed.cloudflare.com/__down?bytes=50000000"
+        }
+
         val candidates = listOfNotNull(
             server.downloadUrl,
             server.fallbackDownloadUrl,
-            if (server.category == SpeedCategory.RAW_INTL) "https://sgp.download.datapacket.com/100mb.bin"
-            else "https://speed.cloudflare.com/__down?bytes=100000000"
-        ).distinct()
+            defaultFallback
+        ).distinct().filter { it.toHttpUrlOrNull() != null }
 
         for (url in candidates) {
+            if (cancelled.get()) break
             val ok = runCatching {
                 val req = Request.Builder()
                     .url(url)
                     .header("User-Agent", browserUserAgent)
                     .header("Range", "bytes=0-65535")
                     .header("Accept-Encoding", "identity")
+                    .header("Connection", "close")
                     .build()
-                client.newCall(req).execute().use { resp ->
+                pingClient.newCall(req).execute().use { resp ->
                     if (!resp.isSuccessful) return@use false
                     val contentType = resp.header("Content-Type").orEmpty().lowercase()
                     if (contentType.startsWith("text/html")) return@use false
@@ -561,9 +660,12 @@ class SpeedTestEngine {
                     read >= 512
                 }
             }.getOrDefault(false)
-            if (ok) return url
+            if (ok) {
+                resolvedUrlCache[cacheKey] = url to now
+                return url
+            }
         }
-        return server.downloadUrl
+        return candidates.firstOrNull() ?: defaultFallback
     }
 
     private fun computeConsistencyPercent(rates: List<Double>): Int {
@@ -606,7 +708,7 @@ class SpeedTestEngine {
             runCatching { InetAddress.getByName(host) }.getOrNull()
         } else null
 
-        val method = selectProbeMethod(address, primaryPort, altPort, url)
+        val selected = selectProbeMethod(address, primaryPort, altPort, url)
             ?: return PingStats(
                 avgMs = -1.0,
                 minMs = -1.0,
@@ -619,6 +721,7 @@ class SpeedTestEngine {
                 primaryPort = primaryPort,
                 altPort = altPort
             )
+        val (method, firstRtt) = selected
 
         val prototype = PingStats(
             avgMs = -1.0,
@@ -633,13 +736,16 @@ class SpeedTestEngine {
             altPort = altPort
         )
 
-        val samples = mutableListOf<Double>()
+        // Reuse the first successful probe sample from selectProbeMethod() instead of discarding it
+        val samples = mutableListOf(firstRtt)
         var failures = 0
-        repeat(count) { i ->
+        val remaining = (count - 1).coerceAtLeast(0)
+        repeat(remaining) { i ->
             if (cancelled.get()) return@repeat
+            delay(50)
             val rtt = probeOnce(prototype, url)
             if (rtt != null) samples.add(rtt) else failures++
-            if (i < count - 1 && !cancelled.get()) delay(75)
+            if (i < remaining - 1 && !cancelled.get()) delay(25)
         }
 
         if (samples.isEmpty()) {
@@ -660,10 +766,13 @@ class SpeedTestEngine {
         val total = samples.size + failures
         val loss = if (total > 0) (failures * 100.0) / total else 0.0
         val jitter = if (samples.size > 1) samples.zipWithNext { a, b -> abs(b - a) }.average() else 0.0
+        val sorted = samples.sorted()
+        // Drop single highest Wi-Fi beacon outlier when >= 4 samples so ping readout stays steady
+        val stableAvg = if (sorted.size >= 4) sorted.dropLast(1).average() else sorted.average()
         return PingStats(
-            avgMs = samples.average(),
-            minMs = samples.minOrNull() ?: -1.0,
-            maxMs = samples.maxOrNull() ?: -1.0,
+            avgMs = stableAvg,
+            minMs = sorted.firstOrNull() ?: -1.0,
+            maxMs = sorted.lastOrNull() ?: -1.0,
             jitterMs = jitter,
             lossPercent = loss,
             probeSucceeded = true,
@@ -679,13 +788,13 @@ class SpeedTestEngine {
         primaryPort: Int,
         altPort: Int,
         url: String
-    ): ProbeMethod? {
+    ): Pair<ProbeMethod, Double>? {
         if (address != null) {
-            if (singleTcpConnectRttMs(address, primaryPort) != null) return ProbeMethod.TCP_PRIMARY
-            if (singleTcpConnectRttMs(address, altPort) != null) return ProbeMethod.TCP_ALT
-            if (singleIcmpPingMs(address) != null) return ProbeMethod.ICMP
+            singleTcpConnectRttMs(address, primaryPort)?.let { return ProbeMethod.TCP_PRIMARY to it }
+            singleTcpConnectRttMs(address, altPort)?.let { return ProbeMethod.TCP_ALT to it }
+            singleIcmpPingMs(address)?.let { return ProbeMethod.ICMP to it }
         }
-        if (singleHttpRangePingMs(url) != null) return ProbeMethod.HTTP_RANGE
+        singleHttpRangePingMs(url)?.let { return ProbeMethod.HTTP_RANGE to it }
         return null
     }
 

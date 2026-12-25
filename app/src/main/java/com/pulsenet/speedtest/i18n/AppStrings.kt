@@ -9,899 +9,951 @@ enum class AppLanguage(val code: String) {
 }
 
 @Immutable
-data class AppStrings(
-    val appTitle: String,
-    val tabSpeed: String,
-    val tabQuality: String,
-    val tabApps: String,
-    val tabReport: String,
-    val tabSettings: String,
+interface AppStrings {
+    val appTitle: String
+    val tabSpeed: String
+    val tabQuality: String
+    val tabApps: String
+    val tabReport: String
+    val tabSettings: String
 
     // Onboarding
-    val welcomeTitle: String,
-    val welcomeSubtitle: String,
-    val permLocationTitle: String,
-    val permLocationDesc: String,
-    val permWifiTitle: String,
-    val permWifiDesc: String,
-    val permNotifTitle: String,
-    val permNotifDesc: String,
-    val grantAllPermissions: String,
-    val continueWithoutAll: String,
-    val granted: String,
-    val required: String,
-    val optional: String,
+    val welcomeTitle: String
+    val welcomeSubtitle: String
+    val permLocationTitle: String
+    val permLocationDesc: String
+    val permWifiTitle: String
+    val permWifiDesc: String
+    val permNotifTitle: String
+    val permNotifDesc: String
+    val grantAllPermissions: String
+    val continueWithoutAll: String
+    val allPermissionsReady: String
+    val granted: String
+    val required: String
+    val optional: String
 
     // Speed screen (Simplified 3-mode: Auto | Raw | Cache / BDIX)
-    val modeAuto: String,
-    val modeRaw: String,
-    val modeCacheBdix: String,
-    val phaseReady: String,
-    val phasePing: String,
-    val phaseDownload: String,
-    val phaseLoadedPing: String,
-    val phaseUpload: String,
-    val phaseDone: String,
-    val phaseError: String,
-    val btnGo: String,
-    val btnStop: String,
-    val download: String,
-    val upload: String,
-    val ping: String,
-    val jitter: String,
-    val loadedPing: String,
-    val packetLoss: String,
-    val bufferbloat: String,
-    val consistency: String,
-    val ispProvider: String,
-    val testServer: String,
-    val changeServer: String,
-    val vpnActiveWarning: String,
-    val fastComTip: String,
-    val rawVsCacheTitle: String,
-    val liveThroughput: String,
-    val selectServerTitle: String,
-    val customUrlHint: String,
-    val close: String,
-    val dismiss: String,
-    val autoStep1: String,
-    val autoStep2: String,
+    val modeAuto: String
+    val modeRaw: String
+    val modeCacheBdix: String
+    val phaseReady: String
+    val phasePing: String
+    val phaseDownload: String
+    val phaseLoadedPing: String
+    val phaseUpload: String
+    val phaseDone: String
+    val phaseError: String
+    val btnGo: String
+    val btnStop: String
+    val download: String
+    val upload: String
+    val ping: String
+    val jitter: String
+    val loadedPing: String
+    val packetLoss: String
+    val bufferbloat: String
+    val consistency: String
+    val ispProvider: String
+    val testServer: String
+    val changeServer: String
+    val vpnActiveWarning: String
+    val fastComTip: String
+    val rawVsCacheTitle: String
+    val liveThroughput: String
+    val selectServerTitle: String
+    val customUrlHint: String
+    val close: String
+    val dismiss: String
+    val autoStep1: String
+    val autoStep2: String
 
     // Post-test Summary Popup
-    val popupTitle: String,
-    val popupVideoTitle: String,
-    val popupReelsLabel: String,
-    val popupGamingLabel: String,
-    val popupCallsLabel: String,
-    val popupGamingGreat: String,
-    val popupGamingOk: String,
-    val popupGamingLag: String,
-    val popupCallsClear: String,
-    val popupCallsFair: String,
-    val popupDoneBtn: String,
-    val popupShareBtn: String,
+    val popupTitle: String
+    val popupVideoTitle: String
+    val popupReelsLabel: String
+    val popupGamingLabel: String
+    val popupCallsLabel: String
+    val popupGamingGreat: String
+    val popupGamingOk: String
+    val popupGamingLag: String
+    val popupCallsClear: String
+    val popupCallsFair: String
+    val popupDoneBtn: String
+    val popupShareBtn: String
 
     // Quality & Router Screen
-    val qualityTitle: String,
-    val qualitySubtitle: String,
-    val overallGrade: String,
-    val notScoredYet: String,
-    val runSpeedToScore: String,
-    val scoreRawBw: String,
-    val scoreGaming: String,
-    val scoreVideoCall: String,
-    val scoreRouter: String,
-    val scoreOpenWeb: String,
-    val verdictExcellent: String,
-    val verdictGood: String,
-    val verdictAverage: String,
-    val verdictWeak: String,
-    val verdictPoor: String,
+    val qualityTitle: String
+    val qualitySubtitle: String
+    val overallGrade: String
+    val notScoredYet: String
+    val runSpeedToScore: String
+    val scoreRawBw: String
+    val scoreGaming: String
+    val scoreVideoCall: String
+    val scoreRouter: String
+    val scoreOpenWeb: String
+    val verdictExcellent: String
+    val verdictGood: String
+    val verdictAverage: String
+    val verdictWeak: String
+    val verdictPoor: String
 
     // Router & Channel Analyzer
-    val routerTitle: String,
-    val routerSubtitle: String,
-    val scanChannels: String,
-    val scanning: String,
-    val routerScore: String,
-    val currentChannel: String,
-    val preferredChannel: String,
-    val channelCongestion: String,
-    val nearbyNetworks: String,
-    val wifiBand: String,
-    val linkSpeed: String,
-    val signalStrength: String,
-    val routerPing: String,
-    val channelWidth: String,
-    val gigabitReady: String,
-    val gigabitNotReady: String,
-    val gigabitGuideTitle: String,
-    val wifiRequiredNote: String,
-    val grantLocationForChannels: String,
-    val switchTo5GhzTip: String,
-    val channelCleanTip: String,
-    val channelCrowdedTip: String,
+    val routerTitle: String
+    val routerSubtitle: String
+    val scanChannels: String
+    val scanning: String
+    val routerScore: String
+    val currentChannel: String
+    val preferredChannel: String
+    val channelCongestion: String
+    val nearbyNetworks: String
+    val wifiBand: String
+    val linkSpeed: String
+    val signalStrength: String
+    val routerPing: String
+    val channelWidth: String
+    val gigabitReady: String
+    val gigabitNotReady: String
+    val gigabitGuideTitle: String
+    val wifiRequiredNote: String
+    val grantLocationForChannels: String
+    val switchTo5GhzTip: String
+    val channelCleanTip: String
+    val channelCrowdedTip: String
 
     // Uptime Monitor
-    val uptimeTitle: String,
-    val uptimeSubtitle: String,
-    val startMonitor: String,
-    val stopMonitor: String,
-    val uptimeHint: String,
-    val uptimePct: String,
-    val avgMs: String,
-    val p95Ms: String,
-    val drops: String,
+    val uptimeTitle: String
+    val uptimeSubtitle: String
+    val startMonitor: String
+    val stopMonitor: String
+    val uptimeHint: String
+    val uptimePct: String
+    val avgMs: String
+    val p95Ms: String
+    val drops: String
 
     // Network & DNS & BDIX Nodes
-    val networkDetailsTitle: String,
-    val publicIp: String,
-    val asn: String,
-    val location: String,
-    val connection: String,
-    val natStatus: String,
-    val natCgnat: String,
-    val natRealIp: String,
-    val ipv6Support: String,
-    val supported: String,
-    val ipv4Only: String,
-    val proxyStatus: String,
-    val proxyNone: String,
-    val proxyDetected: String,
-    val localIpGateway: String,
-    val systemDns: String,
-    val dnsBenchTitle: String,
-    val testDns: String,
-    val dnsBenchHint: String,
-    val bdixNodesTitle: String,
-    val pingAll: String,
-    val offline: String,
+    val networkDetailsTitle: String
+    val publicIp: String
+    val asn: String
+    val location: String
+    val connection: String
+    val natStatus: String
+    val natCgnat: String
+    val natRouter: String
+    val natRealIp: String
+    val ipv6Support: String
+    val supported: String
+    val ipv4Only: String
+    val proxyStatus: String
+    val proxyNone: String
+    val proxyDetected: String
+    val localIpGateway: String
+    val systemDns: String
+    val dnsBenchTitle: String
+    val testDns: String
+    val dnsBenchHint: String
+    val bdixNodesTitle: String
+    val pingAll: String
+    val offline: String
 
     // BD Apps & Block Check Screen
-    val appsTitle: String,
-    val appsSubtitle: String,
-    val scanAllApps: String,
-    val stopScan: String,
-    val checkedLabel: String,
-    val openLabel: String,
-    val slowLabel: String,
-    val blockedLabel: String,
-    val customSitePlaceholder: String,
-    val checkBtn: String,
-    val retestBtn: String,
-    val removeBtn: String,
-    val filterAll: String,
-    val filterBlocked: String,
-    val filterSlow: String,
-    val filterOpen: String,
-    val catSocial: String,
-    val catAiSearch: String,
-    val catStreaming: String,
-    val catGaming: String,
-    val catFintechShop: String,
-    val catNewsGov: String,
-    val catCustom: String,
-    val statusQueued: String,
-    val statusChecking: String,
-    val statusOpen: String,
-    val statusSlow: String,
-    val statusDnsBlocked: String,
-    val statusDpiBlocked: String,
-    val statusProxyRedirect: String,
-    val statusHttpBlocked: String,
-    val statusTimeout: String,
-    val dohStatusLabel: String,
-    val dohWorking: String,
-    val dohBlocked: String,
-    val tipDnsFix: String,
-    val tipDpiFix: String,
-    val tipProxyFix: String,
-    val tipSlowFix: String,
+    val appsTitle: String
+    val appsSubtitle: String
+    val scanAllApps: String
+    val stopScan: String
+    val checkedLabel: String
+    val openLabel: String
+    val slowLabel: String
+    val blockedLabel: String
+    val customSitePlaceholder: String
+    val checkBtn: String
+    val retestBtn: String
+    val removeBtn: String
+    val filterAll: String
+    val filterBlocked: String
+    val filterSlow: String
+    val filterOpen: String
+    val catSocial: String
+    val catAiSearch: String
+    val catStreaming: String
+    val catGaming: String
+    val catFintechShop: String
+    val catNewsGov: String
+    val catCustom: String
+    val statusQueued: String
+    val statusChecking: String
+    val statusOpen: String
+    val statusSlow: String
+    val statusDnsBlocked: String
+    val statusDpiBlocked: String
+    val statusProxyRedirect: String
+    val statusHttpBlocked: String
+    val statusTimeout: String
+    val dohStatusLabel: String
+    val dohWorking: String
+    val dohBlocked: String
+    val tipDnsFix: String
+    val tipDpiFix: String
+    val tipProxyFix: String
+    val tipSlowFix: String
 
     // Report & History Screen
-    val reportTitle: String,
-    val reportSubtitle: String,
-    val connectionChecklistTitle: String,
-    val shareReport: String,
-    val converterTitle: String,
-    val converterSubtitle: String,
-    val ispAveragesTitle: String,
-    val testsCount: String,
-    val noHistoryYet: String,
-    val noHistoryDesc: String,
-    val clearHistoryTitle: String,
-    val clearHistoryBody: String,
-    val clearBtn: String,
-    val cancelBtn: String,
-    val deleteBtn: String,
-    val testDetailsTitle: String,
-    val checkYoutube: String,
-    val checkPlayStore: String,
-    val checkFtp: String,
-    val checkMovieCdn: String,
+    val reportTitle: String
+    val reportSubtitle: String
+    val connectionChecklistTitle: String
+    val shareReport: String
+    val converterTitle: String
+    val converterSubtitle: String
+    val ispAveragesTitle: String
+    val testsCount: String
+    val noHistoryYet: String
+    val noHistoryDesc: String
+    val clearHistoryTitle: String
+    val clearHistoryBody: String
+    val clearBtn: String
+    val cancelBtn: String
+    val deleteBtn: String
+    val testDetailsTitle: String
+    val checkYoutube: String
+    val checkPlayStore: String
+    val checkFtp: String
+    val checkMovieCdn: String
 
     // Settings Screen
-    val settingsTitle: String,
-    val settingsSubtitle: String,
-    val languageTitle: String,
-    val appearanceTitle: String,
-    val themeDarkAmoled: String,
-    val themeLight: String,
-    val themeSystem: String,
-    val testConfigTitle: String,
-    val speedUnitLabel: String,
-    val testDurationLabel: String,
-    val threadsLabel: String,
-    val customEndpointsTitle: String,
-    val customRawUrlLabel: String,
-    val customBdixUrlLabel: String,
-    val uptimeHostLabel: String,
-    val saveBtn: String,
-    val permissionsCardTitle: String,
-    val buyingGuideTitle: String,
-    val aboutDesc: String,
-    val pureAmoledLabel: String,
-    val pureAmoledDesc: String,
-    val broadbandGuideRowTitle: String,
-    val broadbandGuideRowSubtitle: String,
-    val settingSavedToast: String,
-    val tapToExpand: String,
-    val nodesCountSuffix: String,
+    val settingsTitle: String
+    val settingsSubtitle: String
+    val languageTitle: String
+    val appearanceTitle: String
+    val themeDarkAmoled: String
+    val themeLight: String
+    val themeSystem: String
+    val testConfigTitle: String
+    val speedUnitLabel: String
+    val testDurationLabel: String
+    val threadsLabel: String
+    val customEndpointsTitle: String
+    val customRawUrlLabel: String
+    val customBdixUrlLabel: String
+    val uptimeHostLabel: String
+    val saveBtn: String
+    val permissionsCardTitle: String
+    val buyingGuideTitle: String
+    val aboutDesc: String
+    val invalidUrlToast: String
+    val broadbandGuideRowTitle: String
+    val broadbandGuideRowSubtitle: String
+    val settingSavedToast: String
+    val tapToExpand: String
+    val nodesCountSuffix: String
 
     // Phase 2: telemetry accuracy, verification, peak hours & game cache
-    val naLabel: String,
-    val probeBlockedLabel: String,
-    val interruptedBadge: String,
-    val peakBadge: String,
-    val peakFullLabel: String,
-    val offPeakBadge: String,
-    val enableLocationToggle: String,
-    val locationOffChannelsHint: String,
-    val privateDnsLabel: String,
-    val privateDnsOff: String,
-    val privateDnsAuto: String,
-    val privateDnsCustomPrefix: String,
-    val privateDnsUnsupported: String,
-    val appsNotScannedTitle: String,
-    val appsNotScannedHint: String,
-    val resetBtn: String,
-    val statusNotScanned: String,
-    val untestedLabel: String,
-    val passedLabel: String,
-    val slowHighRttLabel: String,
-    val failedLabel: String,
-    val verifyBtn: String,
-    val gameCacheTitle: String,
-    val gameCacheSubtitle: String,
-    val gameCacheCheckBtn: String,
-    val gameCacheActive: String,
-    val gameCacheNone: String,
-    val gameCacheUnreachable: String,
-    val detailsToggleLabel: String,
-    val privateDnsGameCacheWarning: String,
+    val naLabel: String
+    val probeBlockedLabel: String
+    val interruptedBadge: String
+    val peakBadge: String
+    val peakFullLabel: String
+    val offPeakBadge: String
+    val enableLocationToggle: String
+    val locationOffChannelsHint: String
+    val privateDnsLabel: String
+    val privateDnsOff: String
+    val privateDnsAuto: String
+    val privateDnsCustomPrefix: String
+    val privateDnsUnsupported: String
+    val appsNotScannedTitle: String
+    val appsNotScannedHint: String
+    val resetBtn: String
+    val statusNotScanned: String
+    val untestedLabel: String
+    val passedLabel: String
+    val slowHighRttLabel: String
+    val failedLabel: String
+    val verifyBtn: String
+    val gameCacheTitle: String
+    val gameCacheSubtitle: String
+    val gameCacheCheckBtn: String
+    val gameCacheActive: String
+    val gameCacheNone: String
+    val gameCacheUnreachable: String
+    val detailsToggleLabel: String
+    val privateDnsGameCacheWarning: String
 
     // Visual Effects / Hybrid Liquid Glass
-    val visualEffectsTitle: String,
-    val visualEffectsAuto: String,
-    val visualEffectsGlass: String,
-    val visualEffectsSolid: String,
-    val loadMoreBtn: String,
+    val visualEffectsTitle: String
+    val visualEffectsAuto: String
+    val visualEffectsGlass: String
+    val visualEffectsSolid: String
+    val loadMoreBtn: String
 
     // Cellular Data & Radio Diagnostics
-    val permPhoneTitle: String,
-    val permPhoneDesc: String,
-    val mobileDataWarning: String,
-    val mobileDataModePill: String,
-    val cellularCardTitle: String,
-    val cellularCardSubtitle: String,
-    val cellularRefreshBtn: String,
-    val cellularGrantPermRow: String,
-    val cellularLocationOffRow: String,
-    val cellularCarrierLabel: String,
-    val cellularNetworkTypeLabel: String,
-    val cellularBandLabel: String,
-    val cellularSignalQualityLabel: String,
-    val cellularTowerDistanceLabel: String,
-    val cellularUnavailableModem: String,
-    val cellularHiddenByModem: String,
-    val signalGreat: String,
-    val signalGood: String,
-    val signalFair: String,
-    val signalWeak: String,
-    val naMobileDataLabel: String,
-    val checkGameCache: String,
-    val filterWifi: String,
-    val filterCellular: String,
+    val permPhoneTitle: String
+    val permPhoneDesc: String
+    val mobileDataWarning: String
+    val mobileDataModePill: String
+    val cellularCardTitle: String
+    val cellularCardSubtitle: String
+    val cellularRefreshBtn: String
+    val cellularGrantPermRow: String
+    val cellularLocationOffRow: String
+    val cellularCarrierLabel: String
+    val cellularNetworkTypeLabel: String
+    val cellularBandLabel: String
+    val cellularSignalQualityLabel: String
+    val cellularTowerDistanceLabel: String
+    val cellularUnavailableModem: String
+    val cellularHiddenByModem: String
+    val signalGreat: String
+    val signalGood: String
+    val signalFair: String
+    val signalWeak: String
+    val naMobileDataLabel: String
+    val checkGameCache: String
+    val filterWifi: String
+    val filterCellular: String
     val durationAutoCellularNote: String
-)
 
-val EnglishStrings = AppStrings(
-    appTitle = "PulseNet-SpeedTest",
-    tabSpeed = "Speed",
-    tabQuality = "Quality",
-    tabApps = "Apps",
-    tabReport = "Report",
-    tabSettings = "Settings",
+    // Flagship Speed Hero & Live Server Picker
+    val autoBestServer: String
+    val autoBestServerDesc: String
+    val autoRawServerDesc: String
+    val autoRawFallbackTag: String
+    val searchServersPlaceholder: String
+    val yourIspBadge: String
+    val localBdixTab: String
+    val intlRawTab: String
+    val capWeb: String
+    val capGaming: String
+    val capVideo: String
+    val capCalls: String
+    val serversDiscovering: String
+    val noServersFound: String
+    val bdixShort: String
+}
 
-    welcomeTitle = "PulseNet-SpeedTest",
-    welcomeSubtitle = "True Raw Speed, Cache/BDIX Audit, Wi-Fi Router Channel Analyzer & Bangladesh App Block Checker.",
-    permLocationTitle = "Location (Wi-Fi Channel & SSID)",
-    permLocationDesc = "Android requires Location to read your router's SSID, channel number, and scan nearby Wi-Fi interference.",
-    permWifiTitle = "Nearby Wi-Fi Devices",
-    permWifiDesc = "Allows scanning 2.4 GHz & 5 GHz routers around you to recommend the cleanest interference-free channel.",
-    permNotifTitle = "Notifications",
-    permNotifDesc = "Optional alerts when long uptime monitoring or full ISP audits complete.",
-    grantAllPermissions = "Grant All Permissions",
-    continueWithoutAll = "Continue",
-    granted = "Granted",
-    required = "Recommended",
-    optional = "Optional",
+object EnglishStrings : AppStrings {
+    override val appTitle = "PulseNet-SpeedTest"
+    override val tabSpeed = "Speed"
+    override val tabQuality = "Quality"
+    override val tabApps = "Apps"
+    override val tabReport = "Report"
+    override val tabSettings = "Settings"
 
-    modeAuto = "Auto",
-    modeRaw = "Raw",
-    modeCacheBdix = "Cache / BDIX",
-    phaseReady = "Tap GO to test your ISP",
-    phasePing = "Measuring latency & jitter…",
-    phaseDownload = "Testing download…",
-    phaseLoadedPing = "Measuring bufferbloat…",
-    phaseUpload = "Testing upload…",
-    phaseDone = "Completed",
-    phaseError = "Connection error",
-    btnGo = "GO",
-    btnStop = "STOP",
-    download = "Download",
-    upload = "Upload",
-    ping = "Ping",
-    jitter = "Jitter",
-    loadedPing = "Loaded",
-    packetLoss = "Loss",
-    bufferbloat = "Bloat",
-    consistency = "Stability",
-    ispProvider = "ISP Provider",
-    testServer = "Test Server",
-    changeServer = "Change",
-    vpnActiveWarning = "VPN is active — turn off VPN to test your actual Bangladesh ISP speed & blocks.",
-    fastComTip = "Note: Avoid judging package speed by Fast.com — BD ISPs often boost local Cache/BDIX to 100+ Mbps even on a 10 Mbps Raw plan.",
-    rawVsCacheTitle = "Raw vs Cache / BDIX",
-    liveThroughput = "Live Throughput",
-    selectServerTitle = "Select Test Server",
-    customUrlHint = "Tip: You can also paste any uncached website file URL in Settings → Custom Endpoints.",
-    close = "Close",
-    dismiss = "Dismiss",
-    autoStep1 = "Step 1/2 · Testing Raw International speed…",
-    autoStep2 = "Step 2/2 · Testing Cache / BDIX peering…",
+    override val welcomeTitle = "PulseNet-SpeedTest"
+    override val welcomeSubtitle = "Raw speed, Cache/BDIX, Wi-Fi channels, Cellular radio & BD app checks."
+    override val permLocationTitle = "Location (Wi-Fi & Cell Tower)"
+    override val permLocationDesc = "Reads Wi-Fi SSID, nearby channels, and cellular tower bands."
+    override val permWifiTitle = "Nearby Wi-Fi Devices"
+    override val permWifiDesc = "Scans 2.4 GHz & 5 GHz congestion to suggest the cleanest channel."
+    override val permNotifTitle = "Notifications"
+    override val permNotifDesc = "Optional alerts for long uptime checks."
+    override val grantAllPermissions = "Grant All Permissions"
+    override val continueWithoutAll = "Continue"
+    override val allPermissionsReady = "All permissions granted"
+    override val granted = "Granted"
+    override val required = "Recommended"
+    override val optional = "Optional"
 
-    popupTitle = "ISP Speed Verdict",
-    popupVideoTitle = "Max Smooth Video Streaming",
-    popupReelsLabel = "YouTube & Reels",
-    popupGamingLabel = "Gaming Ping",
-    popupCallsLabel = "Video Calls",
-    popupGamingGreat = "Tournament Ready",
-    popupGamingOk = "Smooth Playable",
-    popupGamingLag = "High Ping Risk",
-    popupCallsClear = "HD Crystal Clear",
-    popupCallsFair = "May Stutter",
-    popupDoneBtn = "Done",
-    popupShareBtn = "Share",
+    override val modeAuto = "Auto"
+    override val modeRaw = "Raw Speed"
+    override val modeCacheBdix = "Cache Speed / BDIX"
+    override val phaseReady = "Ready"
+    override val phasePing = "Measuring latency…"
+    override val phaseDownload = "Testing download…"
+    override val phaseLoadedPing = "Measuring bufferbloat…"
+    override val phaseUpload = "Testing upload…"
+    override val phaseDone = "Completed"
+    override val phaseError = "Connection error"
+    override val btnGo = "GO"
+    override val btnStop = "STOP"
+    override val download = "Download"
+    override val upload = "Upload"
+    override val ping = "Ping"
+    override val jitter = "Jitter"
+    override val loadedPing = "Loaded"
+    override val packetLoss = "Loss"
+    override val bufferbloat = "Bloat"
+    override val consistency = "Stability"
+    override val ispProvider = "ISP Provider"
+    override val testServer = "Test Server"
+    override val changeServer = "Change"
+    override val vpnActiveWarning = "VPN active — turn off VPN for accurate ISP speed & block tests."
+    override val fastComTip = "Raw measures your real international plan; Cache/BDIX measures local BD peering & CDN speeds."
+    override val rawVsCacheTitle = "Raw Speed vs Cache / BDIX"
+    override val liveThroughput = "Live Throughput"
+    override val selectServerTitle = "Select Test Server"
+    override val customUrlHint = "Custom test URLs can be added in Settings."
+    override val close = "Close"
+    override val dismiss = "Dismiss"
+    override val autoStep1 = "Step 1/2 · Raw Speed…"
+    override val autoStep2 = "Step 2/2 · Cache Speed / BDIX…"
 
-    qualityTitle = "Quality & Router",
-    qualitySubtitle = "Router channels, uptime stability, CGNAT, DNS & BDIX",
-    overallGrade = "OVERALL ISP SCORE",
-    notScoredYet = "Not tested yet",
-    runSpeedToScore = "Run Auto or Raw speed test to calculate your ISP verdict.",
-    scoreRawBw = "Raw International Speed",
-    scoreGaming = "Gaming (Ping / Jitter / Loss)",
-    scoreVideoCall = "Video Calls (Upload / Bloat)",
-    scoreRouter = "Wi-Fi Router & Channel",
-    scoreOpenWeb = "Open Web (Unblocked Apps)",
-    verdictExcellent = "Excellent ISP — strongly recommended for home broadband.",
-    verdictGood = "Good ISP — solid for 4K streaming, work & online gaming.",
-    verdictAverage = "Average ISP — check evening peak speed & blocked apps.",
-    verdictWeak = "Below average — expect lag, throttling, or router bottlenecks.",
-    verdictPoor = "Poor connection — consider switching ISP or fixing router setup.",
+    override val popupTitle = "Speed Test Result"
+    override val popupVideoTitle = "Max Smooth Video Streaming"
+    override val popupReelsLabel = "YouTube & Reels"
+    override val popupGamingLabel = "Gaming Ping"
+    override val popupCallsLabel = "Video Calls"
+    override val popupGamingGreat = "Tournament Ready"
+    override val popupGamingOk = "Smooth Playable"
+    override val popupGamingLag = "High Ping Risk"
+    override val popupCallsClear = "HD Crystal Clear"
+    override val popupCallsFair = "May Stutter"
+    override val popupDoneBtn = "Done"
+    override val popupShareBtn = "Share"
 
-    routerTitle = "Wi-Fi Router & Channel Analyzer",
-    routerSubtitle = "Check router quality, congestion & preferred channel",
-    scanChannels = "Scan",
-    scanning = "Scanning…",
-    routerScore = "Router",
-    currentChannel = "Current",
-    preferredChannel = "Best Ch",
-    channelCongestion = "Channel Congestion",
-    nearbyNetworks = "Nearby APs",
-    wifiBand = "Band & Standard",
-    linkSpeed = "Phone Link Speed",
-    signalStrength = "Signal Strength",
-    routerPing = "Router Gateway Ping",
-    channelWidth = "Channel Width",
-    gigabitReady = "Gigabit / 100+ Mbps Ready",
-    gigabitNotReady = "Wi-Fi Bottleneck (<100 Mbps)",
-    gigabitGuideTitle = "Gigabit Hardware Requirements (100–1000 Mbps)",
-    wifiRequiredNote = "Connect to Wi-Fi to inspect router channel & quality.",
-    grantLocationForChannels = "Grant Location permission in Settings to scan nearby Wi-Fi channels.",
-    switchTo5GhzTip = "You are on 2.4 GHz (crowded, ~30–50 Mbps real cap). Switch to 5 GHz for 100+ Mbps Cache/BDIX speeds.",
-    channelCleanTip = "Your current channel has low interference — great router setup!",
-    channelCrowdedTip = "Your channel is crowded. Switch your router to the recommended channel.",
+    override val qualityTitle = "Quality & Router"
+    override val qualitySubtitle = "Router channels, uptime, DNS & BDIX"
+    override val overallGrade = "OVERALL ISP SCORE"
+    override val notScoredYet = "Not tested yet"
+    override val runSpeedToScore = "Run a speed test to calculate your score."
+    override val scoreRawBw = "Raw International Speed"
+    override val scoreGaming = "Gaming (Ping / Jitter / Loss)"
+    override val scoreVideoCall = "Video Calls (Upload / Bloat)"
+    override val scoreRouter = "Wi-Fi Router & Channel"
+    override val scoreOpenWeb = "Open Web (Unblocked Apps)"
+    override val verdictExcellent = "Excellent connection — great for 4K, work & gaming."
+    override val verdictGood = "Good connection — solid for streaming & gaming."
+    override val verdictAverage = "Average connection — check peak hours & blocked apps."
+    override val verdictWeak = "Below average — expect lag or router bottlenecks."
+    override val verdictPoor = "Poor connection — check router setup or ISP line."
 
-    uptimeTitle = "Live Uptime & Stability Monitor",
-    uptimeSubtitle = "1-sec probe to catch spikes & micro-disconnects",
-    startMonitor = "Start",
-    stopMonitor = "Stop",
-    uptimeHint = "Run for 1–5 minutes to verify if the ISP drops packets or disconnects intermittently.",
-    uptimePct = "Uptime",
-    avgMs = "Avg",
-    p95Ms = "P95",
-    drops = "Drops",
+    override val routerTitle = "Wi-Fi Router & Channels"
+    override val routerSubtitle = "Signal, link speed & channel congestion"
+    override val scanChannels = "Scan"
+    override val scanning = "Scanning…"
+    override val routerScore = "Router"
+    override val currentChannel = "Current"
+    override val preferredChannel = "Best Ch"
+    override val channelCongestion = "Channel Congestion"
+    override val nearbyNetworks = "Nearby APs"
+    override val wifiBand = "Band & Standard"
+    override val linkSpeed = "Phone Link Speed"
+    override val signalStrength = "Signal Strength"
+    override val routerPing = "Router Gateway Ping"
+    override val channelWidth = "Channel Width"
+    override val gigabitReady = "Gigabit / 100+ Mbps Ready"
+    override val gigabitNotReady = "Wi-Fi Bottleneck (<100 Mbps)"
+    override val gigabitGuideTitle = "Gigabit Hardware Requirements (100–1000 Mbps)"
+    override val wifiRequiredNote = "Connect to Wi-Fi to inspect router channel & quality."
+    override val grantLocationForChannels = "Grant Location permission in Settings to scan Wi-Fi channels."
+    override val switchTo5GhzTip = "On 2.4 GHz (~30–50 Mbps practical cap). Switch to 5 GHz for 100+ Mbps speeds."
+    override val channelCleanTip = "Low interference on your current channel."
+    override val channelCrowdedTip = "Channel is crowded — switch to the recommended channel."
 
-    networkDetailsTitle = "ISP & Network Telemetry",
-    publicIp = "Public IP",
-    asn = "ASN",
-    location = "GeoIP / POP Location",
-    connection = "Connection",
-    natStatus = "NAT / Real IP",
-    natCgnat = "Shared IP (CGNAT/NAT)",
-    natRealIp = "Likely Direct / Real IP",
-    ipv6Support = "IPv6 Support",
-    supported = "Supported",
-    ipv4Only = "IPv4 Only",
-    proxyStatus = "System Proxy",
-    proxyNone = "Direct (No Proxy)",
-    proxyDetected = "Proxy Active",
-    localIpGateway = "Local IP / Gateway",
-    systemDns = "Active DNS",
-    dnsBenchTitle = "DNS Speed Benchmark",
-    testDns = "Test DNS",
-    dnsBenchHint = "Compare ISP DNS vs Cloudflare (1.1.1.1), Google (8.8.8.8) & Quad9.",
-    bdixNodesTitle = "BDIX, Cache & FTP Check",
-    pingAll = "Ping All",
-    offline = "Offline",
+    override val uptimeTitle = "Live Uptime Monitor"
+    override val uptimeSubtitle = "1-sec stability probe"
+    override val startMonitor = "Start"
+    override val stopMonitor = "Stop"
+    override val uptimeHint = "Run for 1–5 minutes to catch latency spikes or micro-drops."
+    override val uptimePct = "Uptime"
+    override val avgMs = "Avg"
+    override val p95Ms = "P95"
+    override val drops = "Drops"
 
-    appsTitle = "BD Apps & Block Check",
-    appsSubtitle = "41 essential BD apps & sites · Speed, Latency, DNS, Proxy & DPI",
-    scanAllApps = "Scan All",
-    stopScan = "Stop",
-    checkedLabel = "Checked",
-    openLabel = "Open",
-    slowLabel = "Slow",
-    blockedLabel = "Blocked",
-    customSitePlaceholder = "Test any domain (e.g. reddit.com)",
-    checkBtn = "Check",
-    retestBtn = "Retest",
-    removeBtn = "Remove",
-    filterAll = "All",
-    filterBlocked = "Blocked",
-    filterSlow = "Slow",
-    filterOpen = "Open",
-    catSocial = "Social & VoIP",
-    catAiSearch = "AI & Search",
-    catStreaming = "Streaming",
-    catGaming = "Gaming",
-    catFintechShop = "Fintech & Shop",
-    catNewsGov = "News & Local",
-    catCustom = "Custom",
-    statusQueued = "Queued",
-    statusChecking = "Testing…",
-    statusOpen = "Open",
-    statusSlow = "Slow",
-    statusDnsBlocked = "DNS Blocked",
-    statusDpiBlocked = "DPI / TLS Block",
-    statusProxyRedirect = "Proxy / Redirect",
-    statusHttpBlocked = "HTTP Blocked",
-    statusTimeout = "Blocked / Timeout",
-    dohStatusLabel = "Cloudflare DoH Reachability",
-    dohWorking = "Reachable",
-    dohBlocked = "Blocked",
-    tipDnsFix = "ISP DNS blocked or poisoned. Try Private DNS: 1dot1dot1dot1.cloudflare-dns.com",
-    tipDpiFix = "TLS/SNI DPI reset detected. ISP is actively blocking — VPN required.",
-    tipProxyFix = "Transparent proxy or captive/ISP redirect detected on this domain.",
-    tipSlowFix = "Reachable, but slow response (>1.5s) — ISP may be throttling or routing poorly.",
+    override val networkDetailsTitle = "ISP & Network Telemetry"
+    override val publicIp = "Public IP"
+    override val asn = "ASN"
+    override val location = "GeoIP / POP Location"
+    override val connection = "Connection"
+    override val natStatus = "NAT / IP Type"
+    override val natCgnat = "Carrier NAT (CGNAT)"
+    override val natRouter = "Behind Router NAT"
+    override val natRealIp = "Direct Public IP"
+    override val ipv6Support = "IPv6 Support"
+    override val supported = "Supported"
+    override val ipv4Only = "IPv4 Only"
+    override val proxyStatus = "System Proxy"
+    override val proxyNone = "Direct (No Proxy)"
+    override val proxyDetected = "Proxy Active"
+    override val localIpGateway = "Local IP / Gateway"
+    override val systemDns = "Active DNS"
+    override val dnsBenchTitle = "DNS Speed Benchmark"
+    override val testDns = "Test DNS"
+    override val dnsBenchHint = "Compare ISP DNS vs Cloudflare (1.1.1.1), Google (8.8.8.8) & Quad9."
+    override val bdixNodesTitle = "BDIX, Cache & FTP Check"
+    override val pingAll = "Ping All"
+    override val offline = "Offline"
 
-    reportTitle = "ISP Report & History",
-    reportSubtitle = "Connection checklist, Mbps↔MB/s chart & saved ISP benchmarks",
-    connectionChecklistTitle = "Connection Verification Report",
-    shareReport = "Share Report",
-    converterTitle = "Mbps ↔ MB/s Converter",
-    converterSubtitle = "ISPs sell in Mbps; downloads show MB/s (Mbps ÷ 8 = MB/s)",
-    ispAveragesTitle = "ISP Averages Comparison",
-    testsCount = "tests",
-    noHistoryYet = "No saved tests yet",
-    noHistoryDesc = "Run Auto, Raw, or Cache/BDIX tests to track and compare ISPs.",
-    clearHistoryTitle = "Clear all history?",
-    clearHistoryBody = "This deletes all saved speed test records from this phone.",
-    clearBtn = "Clear",
-    cancelBtn = "Cancel",
-    deleteBtn = "Delete",
-    testDetailsTitle = "Speed Test Details",
-    checkYoutube = "YouTube 1080p/4K plays without buffering",
-    checkPlayStore = "Play Store downloads fast (GGC cache active)",
-    checkFtp = "BDIX FTP servers download at full local speed",
-    checkMovieCdn = "Movie CDN sites (Cloud/Fast Download) work fast",
+    override val appsTitle = "BD Apps & Blocks"
+    override val appsSubtitle = "41 BD apps · Latency, DNS & blocks"
+    override val scanAllApps = "Scan All"
+    override val stopScan = "Stop"
+    override val checkedLabel = "Checked"
+    override val openLabel = "Open"
+    override val slowLabel = "Slow"
+    override val blockedLabel = "Blocked"
+    override val customSitePlaceholder = "Test any domain (e.g. reddit.com)"
+    override val checkBtn = "Check"
+    override val retestBtn = "Retest"
+    override val removeBtn = "Remove"
+    override val filterAll = "All"
+    override val filterBlocked = "Blocked"
+    override val filterSlow = "Slow"
+    override val filterOpen = "Open"
+    override val catSocial = "Social & VoIP"
+    override val catAiSearch = "AI & Search"
+    override val catStreaming = "Streaming"
+    override val catGaming = "Gaming"
+    override val catFintechShop = "Fintech & Shop"
+    override val catNewsGov = "News & Local"
+    override val catCustom = "Custom"
+    override val statusQueued = "Queued"
+    override val statusChecking = "Testing…"
+    override val statusOpen = "Open"
+    override val statusSlow = "Slow"
+    override val statusDnsBlocked = "DNS Blocked"
+    override val statusDpiBlocked = "DPI / TLS Block"
+    override val statusProxyRedirect = "Proxy / Redirect"
+    override val statusHttpBlocked = "HTTP Blocked"
+    override val statusTimeout = "Blocked / Timeout"
+    override val dohStatusLabel = "Cloudflare DoH"
+    override val dohWorking = "Reachable"
+    override val dohBlocked = "Blocked"
+    override val tipDnsFix = "ISP DNS blocked or poisoned. Try Private DNS: 1dot1dot1dot1.cloudflare-dns.com"
+    override val tipDpiFix = "TLS/SNI reset detected — ISP DPI block active."
+    override val tipProxyFix = "Transparent proxy or ISP redirect detected."
+    override val tipSlowFix = "Reachable, but slow response — possible throttling or distant route."
 
-    settingsTitle = "Settings",
-    settingsSubtitle = "Language, matte/AMOLED theme, engine config & BD broadband guide",
-    languageTitle = "Language / ভাষা",
-    appearanceTitle = "Appearance",
-    themeDarkAmoled = "Dark",
-    themeLight = "Light",
-    themeSystem = "System",
-    testConfigTitle = "Speed Test Engine",
-    speedUnitLabel = "Speed Display Unit",
-    testDurationLabel = "Test Duration",
-    threadsLabel = "Parallel Connections",
-    customEndpointsTitle = "Custom Raw & BDIX URLs",
-    customRawUrlLabel = "Custom Raw File URL (any uncached website)",
-    customBdixUrlLabel = "Custom BDIX FTP/HTTP URL (your ISP server)",
-    uptimeHostLabel = "Uptime Monitor Host",
-    saveBtn = "Save",
-    permissionsCardTitle = "App Permissions",
-    buyingGuideTitle = "BD Broadband Testing & Hardware Guide",
-    aboutDesc = "Fast, native matte Bangladesh ISP diagnostic toolkit for Raw vs Cache/BDIX speed, Wi-Fi channel analysis, game cache detection & block checks.",
-    pureAmoledLabel = "Pure AMOLED Black (#000000)",
-    pureAmoledDesc = "Use true black background in dark mode",
-    broadbandGuideRowTitle = "BD Broadband & Hardware Guide",
-    broadbandGuideRowSubtitle = "Raw vs Cache, Gigabit router, ONU & Cat6 tips",
-    settingSavedToast = "Settings saved",
-    tapToExpand = "Tap to expand",
-    nodesCountSuffix = "nodes",
+    override val reportTitle = "Report & History"
+    override val reportSubtitle = "Verification checklist & saved tests"
+    override val connectionChecklistTitle = "Connection Verification"
+    override val shareReport = "Share Report"
+    override val converterTitle = "Mbps ↔ MB/s Converter"
+    override val converterSubtitle = "Mbps ÷ 8 = real download MB/s"
+    override val ispAveragesTitle = "ISP Averages"
+    override val testsCount = "tests"
+    override val noHistoryYet = "No saved tests yet"
+    override val noHistoryDesc = "Run a speed test to save and compare ISPs."
+    override val clearHistoryTitle = "Clear all history?"
+    override val clearHistoryBody = "This deletes all saved speed test records from this phone."
+    override val clearBtn = "Clear"
+    override val cancelBtn = "Cancel"
+    override val deleteBtn = "Delete"
+    override val testDetailsTitle = "Speed Test Details"
+    override val checkYoutube = "YouTube 1080p/4K (GGC)"
+    override val checkPlayStore = "Play Store downloads (GGC)"
+    override val checkFtp = "BDIX FTP local peering"
+    override val checkMovieCdn = "Cache / CDN throughput"
 
-    naLabel = "N/A",
-    probeBlockedLabel = "Probe Blocked",
-    interruptedBadge = "Interrupted",
-    peakBadge = "Peak",
-    peakFullLabel = "Peak (8 PM – 11 PM)",
-    offPeakBadge = "Off-Peak",
-    enableLocationToggle = "Enable Location Toggle",
-    locationOffChannelsHint = "Location (GPS) toggle is off — tap to enable and scan nearby Wi-Fi channels.",
-    privateDnsLabel = "Private DNS",
-    privateDnsOff = "Off",
-    privateDnsAuto = "Automatic",
-    privateDnsCustomPrefix = "Custom: ",
-    privateDnsUnsupported = "Off (Android <9)",
-    appsNotScannedTitle = "Not Scanned",
-    appsNotScannedHint = "Tap 'Scan All' to check reachability, DNS & DPI blocks.",
-    resetBtn = "Reset",
-    statusNotScanned = "Not Scanned",
-    untestedLabel = "Untested",
-    passedLabel = "Passed",
-    slowHighRttLabel = "Slow (High RTT)",
-    failedLabel = "Failed / Blocked",
-    verifyBtn = "Verify",
-    gameCacheTitle = "Game Cache Check (BD)",
-    gameCacheSubtitle = "Steam, Epic, Riot/Valorant & EA local ISP cache",
-    gameCacheCheckBtn = "Check",
-    gameCacheActive = "Cache Active",
-    gameCacheNone = "No Cache (CDN Normal)",
-    gameCacheUnreachable = "Cache Error",
-    detailsToggleLabel = "Details",
-    privateDnsGameCacheWarning = "Private DNS is active — this may bypass your ISP's local Game Cache.",
-    visualEffectsTitle = "Visual Effects",
-    visualEffectsAuto = "Auto",
-    visualEffectsGlass = "Liquid Glass",
-    visualEffectsSolid = "Solid / Low-RAM",
-    loadMoreBtn = "Load More",
+    override val settingsTitle = "Settings"
+    override val settingsSubtitle = "Language, theme & test engine"
+    override val languageTitle = "Language / ভাষা"
+    override val appearanceTitle = "Appearance"
+    override val themeDarkAmoled = "Dark"
+    override val themeLight = "Light"
+    override val themeSystem = "System"
+    override val testConfigTitle = "Speed Test Engine"
+    override val speedUnitLabel = "Speed Unit"
+    override val testDurationLabel = "Test Duration"
+    override val threadsLabel = "Parallel Connections"
+    override val customEndpointsTitle = "Custom Endpoints"
+    override val customRawUrlLabel = "Custom Raw File URL"
+    override val customBdixUrlLabel = "Custom BDIX / Cache URL"
+    override val uptimeHostLabel = "Uptime Monitor Host"
+    override val saveBtn = "Save"
+    override val permissionsCardTitle = "App Permissions"
+    override val buyingGuideTitle = "BD Broadband & Hardware Guide"
+    override val aboutDesc = "Native Android network diagnostics for Bangladesh broadband & mobile data — Raw vs Cache/BDIX speed, Wi-Fi channels, cellular radio, game cache & block checks."
+    override val invalidUrlToast = "Enter a valid http:// or https:// URL"
+    override val broadbandGuideRowTitle = "Broadband & Hardware Guide"
+    override val broadbandGuideRowSubtitle = "Raw vs Cache, Gigabit router, ONU & Cat6"
+    override val settingSavedToast = "Settings saved"
+    override val tapToExpand = "Tap to expand"
+    override val nodesCountSuffix = "nodes"
 
-    permPhoneTitle = "Phone State (Cellular 5G/4G & SIM)",
-    permPhoneDesc = "Reads your active data SIM, carrier MCC-MNC, and live 5G/4G/3G/2G network generation.",
-    mobileDataWarning = "Mobile Data active — test may use ~50–250 MB",
-    mobileDataModePill = "Mobile Data · Raw International",
-    cellularCardTitle = "Cellular Network & Tower Info",
-    cellularCardSubtitle = "Live carrier, 5G/4G band, signal & tower telemetry",
-    cellularRefreshBtn = "Refresh",
-    cellularGrantPermRow = "Grant Phone/Location Permission for bands & Cell ID",
-    cellularLocationOffRow = "Enable Location toggle for bands & Cell ID",
-    cellularCarrierLabel = "Carrier (MCC-MNC)",
-    cellularNetworkTypeLabel = "Network Generation",
-    cellularBandLabel = "Active Band",
-    cellularSignalQualityLabel = "Signal Quality",
-    cellularTowerDistanceLabel = "Est. Tower Distance",
-    cellularUnavailableModem = "Unavailable (hidden by modem)",
-    cellularHiddenByModem = "Hidden by modem",
-    signalGreat = "Great",
-    signalGood = "Good",
-    signalFair = "Fair",
-    signalWeak = "Weak",
-    naMobileDataLabel = "N/A (Mobile Data)",
-    checkGameCache = "Local ISP Game Cache (Steam / Epic / Riot / EA)",
-    filterWifi = "Wi-Fi",
-    filterCellular = "Cellular",
-    durationAutoCellularNote = "Wi-Fi: 8s · Mobile Data: 5s (tap to override)"
-)
+    override val naLabel = "N/A"
+    override val probeBlockedLabel = "Probe Blocked"
+    override val interruptedBadge = "Interrupted"
+    override val peakBadge = "Peak"
+    override val peakFullLabel = "Peak (8 PM – 11 PM)"
+    override val offPeakBadge = "Off-Peak"
+    override val enableLocationToggle = "Enable Location Toggle"
+    override val locationOffChannelsHint = "Location (GPS) toggle is off — tap to enable and scan nearby Wi-Fi channels."
+    override val privateDnsLabel = "Private DNS"
+    override val privateDnsOff = "Off"
+    override val privateDnsAuto = "Automatic"
+    override val privateDnsCustomPrefix = "Custom: "
+    override val privateDnsUnsupported = "Off (Android <9)"
+    override val appsNotScannedTitle = "Not Scanned"
+    override val appsNotScannedHint = "Tap 'Scan All' to check reachability, DNS & DPI blocks."
+    override val resetBtn = "Reset"
+    override val statusNotScanned = "Not Scanned"
+    override val untestedLabel = "Untested"
+    override val passedLabel = "Passed"
+    override val slowHighRttLabel = "Slow (High RTT)"
+    override val failedLabel = "Failed / Blocked"
+    override val verifyBtn = "Verify"
+    override val gameCacheTitle = "Game Cache Check (BD)"
+    override val gameCacheSubtitle = "Steam, Epic, Riot/Valorant & EA local ISP cache"
+    override val gameCacheCheckBtn = "Check"
+    override val gameCacheActive = "Cache Active"
+    override val gameCacheNone = "No Cache (CDN Normal)"
+    override val gameCacheUnreachable = "Cache Error"
+    override val detailsToggleLabel = "Details"
+    override val privateDnsGameCacheWarning = "Private DNS is active — this may bypass your ISP's local Game Cache."
+    override val visualEffectsTitle = "Visual Effects"
+    override val visualEffectsAuto = "Auto"
+    override val visualEffectsGlass = "Liquid Glass"
+    override val visualEffectsSolid = "Solid / Low-RAM"
+    override val loadMoreBtn = "Load More"
 
-val BanglaStrings = AppStrings(
-    appTitle = "PulseNet-SpeedTest",
-    tabSpeed = "স্পিড",
-    tabQuality = "মান",
-    tabApps = "অ্যাপস",
-    tabReport = "রিপোর্ট",
-    tabSettings = "সেটিংস",
+    override val permPhoneTitle = "Phone State (Cellular 5G/4G & SIM)"
+    override val permPhoneDesc = "Reads your active data SIM, carrier MCC-MNC, and live 5G/4G/3G/2G network generation."
+    override val mobileDataWarning = "Mobile Data active — test may use ~50–250 MB"
+    override val mobileDataModePill = "Mobile Data · Raw International"
+    override val cellularCardTitle = "Cellular Network & Tower Info"
+    override val cellularCardSubtitle = "Live carrier, 5G/4G band, signal & tower telemetry"
+    override val cellularRefreshBtn = "Refresh"
+    override val cellularGrantPermRow = "Grant Phone/Location Permission for bands & Cell ID"
+    override val cellularLocationOffRow = "Enable Location toggle for bands & Cell ID"
+    override val cellularCarrierLabel = "Carrier (MCC-MNC)"
+    override val cellularNetworkTypeLabel = "Network Generation"
+    override val cellularBandLabel = "Active Band"
+    override val cellularSignalQualityLabel = "Signal Quality"
+    override val cellularTowerDistanceLabel = "Est. Tower Distance"
+    override val cellularUnavailableModem = "Unavailable (hidden by modem)"
+    override val cellularHiddenByModem = "Hidden by modem"
+    override val signalGreat = "Great"
+    override val signalGood = "Good"
+    override val signalFair = "Fair"
+    override val signalWeak = "Weak"
+    override val naMobileDataLabel = "N/A (Mobile Data)"
+    override val checkGameCache = "Local ISP Game Cache (Steam / Epic / Riot / EA)"
+    override val filterWifi = "Wi-Fi"
+    override val filterCellular = "Cellular"
+    override val durationAutoCellularNote = "Wi-Fi: 8s · Mobile Data: 5s (tap to override)"
 
-    welcomeTitle = "PulseNet-SpeedTest",
-    welcomeSubtitle = "Raw প্যাকেজ স্পিড, Cache/BDIX অডিট, Wi-Fi রাউটার Channel অ্যানালাইজার এবং বাংলাদেশ অ্যাপ ব্লক চেকার।",
-    permLocationTitle = "লোকেশন (রাউটার Channel ও Wi-Fi নাম)",
-    permLocationDesc = "আপনার রাউটারের নাম (SSID), Channel নম্বর এবং আশেপাশের Wi-Fi ভিড় দেখতে Android-এ লোকেশন পারমিশন লাগে।",
-    permWifiTitle = "আশেপাশের Wi-Fi স্ক্যান",
-    permWifiDesc = "2.4 GHz ও 5 GHz রাউটার স্ক্যান করে সবচেয়ে ভালো ও ফাঁকা Channel সাজেস্ট করার জন্য।",
-    permNotifTitle = "নোটিফিকেশন",
-    permNotifDesc = "আপটাইম মনিটর বা Auto অডিট শেষ হলে অ্যালার্ট দেখানোর জন্য (ঐচ্ছিক)।",
-    grantAllPermissions = "সব পারমিশন দিন",
-    continueWithoutAll = "এগিয়ে যান",
-    granted = "চালু আছে",
-    required = "প্রয়োজনীয়",
-    optional = "ঐচ্ছিক",
+    override val autoBestServer = "Auto — Best Server"
+    override val autoBestServerDesc = "Picks fastest server for your ISP & region"
+    override val autoRawServerDesc = "Auto (Singapore Raw Intl) · Submarine Route"
+    override val autoRawFallbackTag = "Regional Fallback"
+    override val searchServersPlaceholder = "Search ISP, city or server…"
+    override val yourIspBadge = "Your ISP"
+    override val localBdixTab = "Cache / BDIX"
+    override val intlRawTab = "Raw Speed"
+    override val capWeb = "Web"
+    override val capGaming = "Gaming"
+    override val capVideo = "Video"
+    override val capCalls = "Calls"
+    override val serversDiscovering = "Finding best server…"
+    override val noServersFound = "No matching servers"
+    override val bdixShort = "Cache/BDIX"
+}
 
-    modeAuto = "Auto",
-    modeRaw = "Raw",
-    modeCacheBdix = "Cache / BDIX",
-    phaseReady = "টেস্ট শুরু করতে চাপ দিন",
-    phasePing = "Ping ও Jitter মাপা হচ্ছে…",
-    phaseDownload = "ডাউনলোড স্পিড টেস্ট হচ্ছে…",
-    phaseLoadedPing = "Bufferbloat যাচাই হচ্ছে…",
-    phaseUpload = "আপলোড স্পিড টেস্ট হচ্ছে…",
-    phaseDone = "সম্পন্ন হয়েছে",
-    phaseError = "কানেকশন সমস্যা",
-    btnGo = "শুরু",
-    btnStop = "থামান",
-    download = "ডাউনলোড",
-    upload = "আপলোড",
-    ping = "Ping",
-    jitter = "Jitter",
-    loadedPing = "Loaded",
-    packetLoss = "Loss",
-    bufferbloat = "Bufferbloat",
-    consistency = "স্থায়িত্ব",
-    ispProvider = "ISP",
-    testServer = "টেস্ট সার্ভার",
-    changeServer = "বদলান",
-    vpnActiveWarning = "VPN চালু আছে — আসল বাংলাদেশি ISP স্পিড ও ব্লক চেক করতে VPN বন্ধ করুন।",
-    fastComTip = "টিপস: Fast.com দিয়ে প্যাকেজ স্পিড বিচার করবেন না — অনেক ISP 10 Mbps Raw প্যাকেজেও 100+ Mbps Cache/BDIX স্পিড দেখায়।",
-    rawVsCacheTitle = "Raw বনাম Cache / BDIX",
-    liveThroughput = "লাইভ স্পিড গ্রাফ",
-    selectServerTitle = "টেস্ট সার্ভার বেছে নিন",
-    customUrlHint = "Settings → কাস্টম লিংকে যেকোনো আনক্যাশড ওয়েবসাইটের ফাইল URL-ও যোগ করতে পারবেন।",
-    close = "বন্ধ করুন",
-    dismiss = "বাদ দিন",
-    autoStep1 = "ধাপ 1/2 · আন্তর্জাতিক Raw স্পিড টেস্ট…",
-    autoStep2 = "ধাপ 2/2 · Cache ও BDIX স্পিড টেস্ট…",
+object BanglaStrings : AppStrings {
+    override val appTitle = "PulseNet-SpeedTest"
+    override val tabSpeed = "স্পিড"
+    override val tabQuality = "মান"
+    override val tabApps = "অ্যাপস"
+    override val tabReport = "রিপোর্ট"
+    override val tabSettings = "সেটিংস"
 
-    popupTitle = "ISP স্পিড রিপোর্ট",
-    popupVideoTitle = "সর্বোচ্চ স্মুথ ভিডিও রেজোলিউশন",
-    popupReelsLabel = "YouTube ও Reels",
-    popupGamingLabel = "গেমিং Ping",
-    popupCallsLabel = "ভিডিও কল",
-    popupGamingGreat = "দারুণ স্মুথ গেমিং",
-    popupGamingOk = "ভালোভাবে খেলা যাবে",
-    popupGamingLag = "ল্যাগ হতে পারে",
-    popupCallsClear = "একদম ক্লিয়ার HD",
-    popupCallsFair = "মাঝে মাঝে আটকাবে",
-    popupDoneBtn = "ঠিক আছে",
-    popupShareBtn = "শেয়ার",
+    override val welcomeTitle = "PulseNet-SpeedTest"
+    override val welcomeSubtitle = "Raw স্পিড, Cache/BDIX, Wi-Fi Channel, Cellular রেডিও ও BD অ্যাপ চেক।"
+    override val permLocationTitle = "লোকেশন (Wi-Fi ও সেল টাওয়ার)"
+    override val permLocationDesc = "Wi-Fi নাম (SSID), আশেপাশের Channel ও মোবাইল টাওয়ারের ব্যান্ড দেখতে ব্যবহৃত হয়।"
+    override val permWifiTitle = "আশেপাশের Wi-Fi স্ক্যান"
+    override val permWifiDesc = "2.4 GHz ও 5 GHz ভিড় দেখে সবচেয়ে ফাঁকা Channel সাজেস্ট করে।"
+    override val permNotifTitle = "নোটিফিকেশন"
+    override val permNotifDesc = "আপটাইম মনিটরের জন্য ঐচ্ছিক অ্যালার্ট।"
+    override val grantAllPermissions = "সব পারমিশন দিন"
+    override val continueWithoutAll = "এগিয়ে যান"
+    override val allPermissionsReady = "সব পারমিশন চালু আছে"
+    override val granted = "চালু আছে"
+    override val required = "প্রয়োজনীয়"
+    override val optional = "ঐচ্ছিক"
 
-    qualityTitle = "মান ও রাউটার",
-    qualitySubtitle = "রাউটার Channel, আপটাইম, CGNAT, DNS এবং BDIX স্ট্যাটাস",
-    overallGrade = "ISP কোয়ালিটি স্কোর",
-    notScoredYet = "এখনো টেস্ট হয়নি",
-    runSpeedToScore = "ISP স্কোর দেখতে প্রথমে Auto বা Raw স্পিড টেস্ট চালান।",
-    scoreRawBw = "Raw প্যাকেজ স্পিড",
-    scoreGaming = "গেমিং (Ping / Jitter / Loss)",
-    scoreVideoCall = "ভিডিও কল (আপলোড / Bufferbloat)",
-    scoreRouter = "Wi-Fi রাউটার ও Channel",
-    scoreOpenWeb = "ওপেন ইন্টারনেট (আনব্লকড সাইট)",
-    verdictExcellent = "অসাধারণ ISP — বাসার ব্রডব্যান্ডের জন্য নিশ্চিন্তে নিতে পারেন।",
-    verdictGood = "ভালো ISP — 4K স্ট্রিমিং, অফিসের কাজ ও গেমিংয়ের জন্য উপযুক্ত।",
-    verdictAverage = "মোটামুটি ISP — রাতের পিক আওয়ারের স্পিড ও ব্লকড অ্যাপস চেক করুন।",
-    verdictWeak = "দুর্বল মান — ল্যাগ, থ্রটলিং বা রাউটারের সমস্যা হতে পারে।",
-    verdictPoor = "খুবই দুর্বল সংযোগ — অন্য ISP দেখা বা রাউটার ঠিক করা উচিত।",
+    override val modeAuto = "Auto"
+    override val modeRaw = "Raw Speed"
+    override val modeCacheBdix = "Cache Speed / BDIX"
+    override val phaseReady = "প্রস্তুত"
+    override val phasePing = "Ping মাপা হচ্ছে…"
+    override val phaseDownload = "ডাউনলোড টেস্ট হচ্ছে…"
+    override val phaseLoadedPing = "Bufferbloat যাচাই হচ্ছে…"
+    override val phaseUpload = "আপলোড টেস্ট হচ্ছে…"
+    override val phaseDone = "সম্পন্ন হয়েছে"
+    override val phaseError = "কানেকশন সমস্যা"
+    override val btnGo = "শুরু"
+    override val btnStop = "থামান"
+    override val download = "ডাউনলোড"
+    override val upload = "আপলোড"
+    override val ping = "Ping"
+    override val jitter = "Jitter"
+    override val loadedPing = "Loaded"
+    override val packetLoss = "Loss"
+    override val bufferbloat = "Bloat"
+    override val consistency = "স্থায়িত্ব"
+    override val ispProvider = "ISP"
+    override val testServer = "টেস্ট সার্ভার"
+    override val changeServer = "বদলান"
+    override val vpnActiveWarning = "VPN চালু আছে — সঠিক ISP স্পিড ও ব্লক চেক করতে VPN বন্ধ করুন।"
+    override val fastComTip = "Raw আপনার আসল আন্তর্জাতিক প্যাকেজ স্পিড এবং Cache/BDIX লোকাল পিয়ারিং স্পিড মাপে।"
+    override val rawVsCacheTitle = "Raw Speed বনাম Cache / BDIX"
+    override val liveThroughput = "লাইভ স্পিড গ্রাফ"
+    override val selectServerTitle = "টেস্ট সার্ভার বেছে নিন"
+    override val customUrlHint = "কাস্টম URL যোগ করতে Settings দেখুন।"
+    override val close = "বন্ধ করুন"
+    override val dismiss = "বাদ দিন"
+    override val autoStep1 = "ধাপ 1/2 · Raw Speed টেস্ট…"
+    override val autoStep2 = "ধাপ 2/2 · Cache Speed / BDIX…"
 
-    routerTitle = "Wi-Fi রাউটার ও Channel অ্যানালাইজার",
-    routerSubtitle = "রাউটারের মান, Channel ভিড় ও সেরা Channel জানুন",
-    scanChannels = "স্ক্যান",
-    scanning = "স্ক্যান হচ্ছে…",
-    routerScore = "রাউটার",
-    currentChannel = "বর্তমান",
-    preferredChannel = "সেরা Ch",
-    channelCongestion = "Channel ভিড়",
-    nearbyNetworks = "আশেপাশের Wi-Fi",
-    wifiBand = "ব্যান্ড ও স্ট্যান্ডার্ড",
-    linkSpeed = "ফোনের Link Speed",
-    signalStrength = "সিগন্যাল শক্তি",
-    routerPing = "রাউটার Gateway Ping",
-    channelWidth = "Channel Width",
-    gigabitReady = "Gigabit / 100+ Mbps উপযোগী",
-    gigabitNotReady = "Wi-Fi লিমিট (<100 Mbps)",
-    gigabitGuideTitle = "Gigabit স্পিডের হার্ডওয়্যার রিকোয়ারমেন্ট (100–1000 Mbps)",
-    wifiRequiredNote = "রাউটারের মান ও Channel দেখতে Wi-Fi-এ কানেক্ট করুন।",
-    grantLocationForChannels = "আশেপাশের Wi-Fi Channel স্ক্যান করতে Settings থেকে লোকেশন পারমিশন দিন।",
-    switchTo5GhzTip = "আপনি 2.4 GHz-এ আছেন (ভিড় বেশি, বাস্তবে 30–50 Mbps-এর বেশি পাওয়া কঠিন)। 100+ Mbps Cache/BDIX স্পিডের জন্য 5 GHz ব্যবহার করুন।",
-    channelCleanTip = "আপনার বর্তমান Channel-এ ইন্টারফেয়ারেন্স কম — রাউটার সেটআপ চমৎকার!",
-    channelCrowdedTip = "এই Channel-এ অনেক রাউটার আছে। রাউটার সেটিংসে গিয়ে সাজেস্টেড Ch-এ বদলে নিন।",
+    override val popupTitle = "স্পিড টেস্ট ফলাফল"
+    override val popupVideoTitle = "সর্বোচ্চ স্মুথ ভিডিও রেজোলিউশন"
+    override val popupReelsLabel = "YouTube ও Reels"
+    override val popupGamingLabel = "গেমিং Ping"
+    override val popupCallsLabel = "ভিডিও কল"
+    override val popupGamingGreat = "দারুণ স্মুথ গেমিং"
+    override val popupGamingOk = "ভালোভাবে খেলা যাবে"
+    override val popupGamingLag = "ল্যাগ হতে পারে"
+    override val popupCallsClear = "একদম ক্লিয়ার HD"
+    override val popupCallsFair = "মাঝে মাঝে আটকাবে"
+    override val popupDoneBtn = "ঠিক আছে"
+    override val popupShareBtn = "শেয়ার"
 
-    uptimeTitle = "লাইভ আপটাইম ও স্টেবিলিটি মনিটর",
-    uptimeSubtitle = "প্রতি 1 সেকেন্ডে Ping চেক করে ডিসকানেক্ট ও স্পাইক ধরুন",
-    startMonitor = "শুরু",
-    stopMonitor = "থামান",
-    uptimeHint = "1–5 মিনিট চালিয়ে দেখুন লাইনে হুটহাট Loss বা মাইক্রো-ডিসকানেক্ট হয় কি না।",
-    uptimePct = "আপটাইম",
-    avgMs = "গড়",
-    p95Ms = "P95",
-    drops = "ড্রপ",
+    override val qualityTitle = "মান ও রাউটার"
+    override val qualitySubtitle = "রাউটার Channel, আপটাইম, DNS ও BDIX"
+    override val overallGrade = "ISP কোয়ালিটি স্কোর"
+    override val notScoredYet = "এখনো টেস্ট হয়নি"
+    override val runSpeedToScore = "স্কোর দেখতে প্রথমে একটি স্পিড টেস্ট চালান।"
+    override val scoreRawBw = "Raw প্যাকেজ স্পিড"
+    override val scoreGaming = "গেমিং (Ping / Jitter / Loss)"
+    override val scoreVideoCall = "ভিডিও কল (আপলোড / Bloat)"
+    override val scoreRouter = "Wi-Fi রাউটার ও Channel"
+    override val scoreOpenWeb = "ওপেন ইন্টারনেট (আনব্লকড সাইট)"
+    override val verdictExcellent = "অসাধারণ সংযোগ — 4K, কাজ ও গেমিংয়ের জন্য দারুণ।"
+    override val verdictGood = "ভালো সংযোগ — স্ট্রিমিং ও গেমিংয়ের জন্য উপযুক্ত।"
+    override val verdictAverage = "মোটামুটি সংযোগ — পিক আওয়ার ও ব্লকড অ্যাপস চেক করুন।"
+    override val verdictWeak = "দুর্বল মান — ল্যাগ বা রাউটারের সমস্যা হতে পারে।"
+    override val verdictPoor = "খুবই দুর্বল সংযোগ — রাউটার বা ISP লাইন চেক করুন।"
 
-    networkDetailsTitle = "ISP ও নেটওয়ার্ক টেলিমেট্রি",
-    publicIp = "Public IP",
-    asn = "ASN নম্বর",
-    location = "GeoIP / POP লোকেশন",
-    connection = "কানেকশন ধরন",
-    natStatus = "NAT / Real IP",
-    natCgnat = "শেয়ার্ড IP (CGNAT)",
-    natRealIp = "সম্ভবত Real IP",
-    ipv6Support = "IPv6 সাপোর্ট",
-    supported = "চালু আছে",
-    ipv4Only = "শুধু IPv4",
-    proxyStatus = "System Proxy",
-    proxyNone = "ডাইরেক্ট (প্রক্সি নেই)",
-    proxyDetected = "প্রক্সি চালু আছে",
-    localIpGateway = "Local IP / Gateway",
-    systemDns = "অ্যাক্টিভ DNS",
-    dnsBenchTitle = "DNS স্পিড বেঞ্চমার্ক",
-    testDns = "DNS টেস্ট",
-    dnsBenchHint = "ISP ডিফল্ট DNS-এর সাথে Cloudflare (1.1.1.1), Google (8.8.8.8) ও Quad9 তুলনা করুন।",
-    bdixNodesTitle = "BDIX, Cache ও FTP চেক",
-    pingAll = "সব Ping করুন",
-    offline = "অফলাইন",
+    override val routerTitle = "Wi-Fi রাউটার ও Channel"
+    override val routerSubtitle = "সিগন্যাল, Link Speed ও Channel ভিড়"
+    override val scanChannels = "স্ক্যান"
+    override val scanning = "স্ক্যান হচ্ছে…"
+    override val routerScore = "রাউটার"
+    override val currentChannel = "বর্তমান"
+    override val preferredChannel = "সেরা Ch"
+    override val channelCongestion = "Channel ভিড়"
+    override val nearbyNetworks = "আশেপাশের Wi-Fi"
+    override val wifiBand = "ব্যান্ড ও স্ট্যান্ডার্ড"
+    override val linkSpeed = "ফোনের Link Speed"
+    override val signalStrength = "সিগন্যাল শক্তি"
+    override val routerPing = "রাউটার Gateway Ping"
+    override val channelWidth = "Channel Width"
+    override val gigabitReady = "Gigabit / 100+ Mbps উপযোগী"
+    override val gigabitNotReady = "Wi-Fi লিমিট (<100 Mbps)"
+    override val gigabitGuideTitle = "Gigabit স্পিডের হার্ডওয়্যার রিকোয়ারমেন্ট (100–1000 Mbps)"
+    override val wifiRequiredNote = "রাউটারের মান ও Channel দেখতে Wi-Fi-এ কানেক্ট করুন।"
+    override val grantLocationForChannels = "Wi-Fi Channel স্ক্যান করতে Settings থেকে লোকেশন পারমিশন দিন।"
+    override val switchTo5GhzTip = "আপনি 2.4 GHz-এ আছেন (~30–50 Mbps লিমিট)। 100+ Mbps স্পিডের জন্য 5 GHz ব্যবহার করুন।"
+    override val channelCleanTip = "বর্তমান Channel-এ ইন্টারফেয়ারেন্স কম।"
+    override val channelCrowdedTip = "এই Channel-এ ভিড় বেশি — সাজেস্টেড Ch-এ বদলে নিন।"
 
-    appsTitle = "বাংলাদেশ অ্যাপ ও ব্লক চেক",
-    appsSubtitle = "বাংলাদেশের 41টি জনপ্রিয় অ্যাপ/সাইট · স্পিড, Ping, DNS, Proxy ও ব্লক যাচাই",
-    scanAllApps = "সব স্ক্যান",
-    stopScan = "থামান",
-    checkedLabel = "চেকড",
-    openLabel = "চালু",
-    slowLabel = "স্লো",
-    blockedLabel = "ব্লকড",
-    customSitePlaceholder = "যেকোনো সাইট লিখুন (যেমন: reddit.com)",
-    checkBtn = "চেক",
-    retestBtn = "আবার চেক",
-    removeBtn = "মুছুন",
-    filterAll = "সব",
-    filterBlocked = "ব্লকড",
-    filterSlow = "স্লো",
-    filterOpen = "চালু",
-    catSocial = "সোশ্যাল ও কল",
-    catAiSearch = "AI ও সার্চ",
-    catStreaming = "স্ট্রিমিং",
-    catGaming = "গেমিং",
-    catFintechShop = "ফিনটেক ও শপ",
-    catNewsGov = "নিউজ ও লোকাল",
-    catCustom = "কাস্টম",
-    statusQueued = "অপেক্ষায়",
-    statusChecking = "চেক হচ্ছে…",
-    statusOpen = "চালু আছে",
-    statusSlow = "স্লো / থ্রটল",
-    statusDnsBlocked = "DNS ব্লকড",
-    statusDpiBlocked = "DPI / TLS ব্লক",
-    statusProxyRedirect = "Proxy / রিডাইরেক্ট",
-    statusHttpBlocked = "HTTP ব্লকড",
-    statusTimeout = "ব্লকড / টাইমআউট",
-    dohStatusLabel = "Cloudflare DoH অ্যাক্সেস",
-    dohWorking = "সচল (Reachable)",
-    dohBlocked = "ব্লকড",
-    tipDnsFix = "ISP-এর DNS ব্লক বা পয়জনিং ধরা পড়েছে। ফোনের Private DNS-এ দিন: 1dot1dot1dot1.cloudflare-dns.com",
-    tipDpiFix = "TLS/SNI DPI ব্লক ধরা পড়েছে — এটি বাইপাস করতে VPN লাগবে।",
-    tipProxyFix = "এই সাইটে ISP রিডাইরেক্ট বা Proxy ইন্টারসেপশন পাওয়া গেছে।",
-    tipSlowFix = "সাইট খুলছে, কিন্তু রেসপন্স অনেক ধীর (>1.5s) — থ্রটলিং বা দুর্বল রাউটিং হতে পারে।",
+    override val uptimeTitle = "লাইভ আপটাইম মনিটর"
+    override val uptimeSubtitle = "প্রতি 1 সেকেন্ডে স্টেবিলিটি প্রোব"
+    override val startMonitor = "শুরু"
+    override val stopMonitor = "থামান"
+    override val uptimeHint = "1–5 মিনিট চালিয়ে লাইনে স্পাইক বা মাইক্রো-ডিসকানেক্ট ধরুন।"
+    override val uptimePct = "আপটাইম"
+    override val avgMs = "গড়"
+    override val p95Ms = "P95"
+    override val drops = "ড্রপ"
 
-    reportTitle = "রিপোর্ট ও হিস্ট্রি",
-    reportSubtitle = "কানেকশন চেকলিস্ট, Mbps↔MB/s চার্ট ও পুরোনো টেস্ট তুলনা",
-    connectionChecklistTitle = "কানেকশন ভেরিফিকেশন রিপোর্ট",
-    shareReport = "রিপোর্ট শেয়ার",
-    converterTitle = "Mbps ↔ MB/s কনভার্টার",
-    converterSubtitle = "ISP দেয় Mbps-এ, ডাউনলোডে দেখা যায় MB/s (Mbps ÷ 8 = MB/s)",
-    ispAveragesTitle = "ISP গড় স্পিড তুলনা",
-    testsCount = "টি টেস্ট",
-    noHistoryYet = "এখনো কোনো টেস্ট সেভ হয়নি",
-    noHistoryDesc = "বিভিন্ন বাসা বা ISP তুলনা করতে Auto, Raw বা Cache/BDIX টেস্ট চালান।",
-    clearHistoryTitle = "সব হিস্ট্রি মুছবেন?",
-    clearHistoryBody = "এই ফোনে সেভ থাকা সব স্পিড টেস্টের রেকর্ড মুছে যাবে।",
-    clearBtn = "মুছুন",
-    cancelBtn = "বাতিল",
-    deleteBtn = "মুছে ফেলুন",
-    testDetailsTitle = "স্পিড টেস্টের বিস্তারিত",
-    checkYoutube = "YouTube 1080p/4K বাফারিং ছাড়াই চলছে",
-    checkPlayStore = "Play Store ডাউনলোড ফাস্ট (GGC Cache চালু)",
-    checkFtp = "BDIX FTP সার্ভার ফুল স্পিডে ডাউনলোড হচ্ছে",
-    checkMovieCdn = "মুভি সাইটের Cloud/Fast Download ফাস্ট চলছে",
+    override val networkDetailsTitle = "ISP ও নেটওয়ার্ক টেলিমেট্রি"
+    override val publicIp = "Public IP"
+    override val asn = "ASN নম্বর"
+    override val location = "GeoIP / POP লোকেশন"
+    override val connection = "কানেকশন ধরন"
+    override val natStatus = "NAT / IP ধরন"
+    override val natCgnat = "ক্যারিয়ার NAT (CGNAT)"
+    override val natRouter = "রাউটার NAT (হোম Wi-Fi)"
+    override val natRealIp = "ডাইরেক্ট Public IP"
+    override val ipv6Support = "IPv6 সাপোর্ট"
+    override val supported = "চালু আছে"
+    override val ipv4Only = "শুধু IPv4"
+    override val proxyStatus = "System Proxy"
+    override val proxyNone = "ডাইরেক্ট (প্রক্সি নেই)"
+    override val proxyDetected = "প্রক্সি চালু আছে"
+    override val localIpGateway = "Local IP / Gateway"
+    override val systemDns = "অ্যাক্টিভ DNS"
+    override val dnsBenchTitle = "DNS স্পিড বেঞ্চমার্ক"
+    override val testDns = "DNS টেস্ট"
+    override val dnsBenchHint = "ISP DNS-এর সাথে Cloudflare (1.1.1.1), Google (8.8.8.8) ও Quad9 তুলনা করুন।"
+    override val bdixNodesTitle = "BDIX, Cache ও FTP চেক"
+    override val pingAll = "সব Ping করুন"
+    override val offline = "অফলাইন"
 
-    settingsTitle = "সেটিংস",
-    settingsSubtitle = "ভাষা, ডার্ক মোড, টেস্ট কনফিগ ও ব্রডব্যান্ড গাইড",
-    languageTitle = "ভাষা / Language",
-    appearanceTitle = "থিম ও লুক",
-    themeDarkAmoled = "ডার্ক",
-    themeLight = "লাইট",
-    themeSystem = "সিস্টেম",
-    testConfigTitle = "স্পিড টেস্ট সেটিংস",
-    speedUnitLabel = "মূল স্পিড ইউনিট",
-    testDurationLabel = "টেস্টের সময়কাল",
-    threadsLabel = "প্যারালাল কানেকশন",
-    customEndpointsTitle = "কাস্টম Raw ও BDIX লিংক",
-    customRawUrlLabel = "কাস্টম Raw ফাইল URL (যেকোনো আনক্যাশড সাইট)",
-    customBdixUrlLabel = "কাস্টম BDIX FTP/HTTP URL (আপনার ISP সার্ভার)",
-    uptimeHostLabel = "আপটাইম মনিটর হোস্ট",
-    saveBtn = "সেভ করুন",
-    permissionsCardTitle = "অ্যাপ পারমিশন",
-    buyingGuideTitle = "সঠিক স্পিড টেস্ট ও হার্ডওয়্যার গাইডলাইন",
-    aboutDesc = "বাংলাদেশের ব্রডব্যান্ড ও মোবাইল নেটওয়ার্কের জন্য দ্রুত, নেটিভ ম্যাট ISP ডায়াগনস্টিক টুলকিট — Raw বনাম Cache/BDIX স্পিড, Wi-Fi Channel, Game Cache ও ব্লক চেক।",
-    pureAmoledLabel = "Pure AMOLED ব্ল্যাক (#000000)",
-    pureAmoledDesc = "ডার্ক মোডে একদম কালো ব্যাকগ্রাউন্ড ব্যবহার করুন",
-    broadbandGuideRowTitle = "BD ব্রডব্যান্ড ও হার্ডওয়্যার গাইড",
-    broadbandGuideRowSubtitle = "Raw vs Cache, Gigabit রাউটার, ONU ও CAT6 গাইড",
-    settingSavedToast = "সেটিংস সেভ হয়েছে",
-    tapToExpand = "দেখতে চাপ দিন",
-    nodesCountSuffix = "টি নোড",
+    override val appsTitle = "BD অ্যাপ ও ব্লক চেক"
+    override val appsSubtitle = "41টি BD অ্যাপ · Ping, DNS ও ব্লক"
+    override val scanAllApps = "সব স্ক্যান"
+    override val stopScan = "থামান"
+    override val checkedLabel = "চেকড"
+    override val openLabel = "চালু"
+    override val slowLabel = "স্লো"
+    override val blockedLabel = "ব্লকড"
+    override val customSitePlaceholder = "যেকোনো সাইট লিখুন (যেমন: reddit.com)"
+    override val checkBtn = "চেক"
+    override val retestBtn = "আবার চেক"
+    override val removeBtn = "মুছুন"
+    override val filterAll = "সব"
+    override val filterBlocked = "ব্লকড"
+    override val filterSlow = "স্লো"
+    override val filterOpen = "চালু"
+    override val catSocial = "সোশ্যাল ও কল"
+    override val catAiSearch = "AI ও সার্চ"
+    override val catStreaming = "স্ট্রিমিং"
+    override val catGaming = "গেমিং"
+    override val catFintechShop = "ফিনটেক ও শপ"
+    override val catNewsGov = "নিউজ ও লোকাল"
+    override val catCustom = "কাস্টম"
+    override val statusQueued = "অপেক্ষায়"
+    override val statusChecking = "চেক হচ্ছে…"
+    override val statusOpen = "চালু আছে"
+    override val statusSlow = "স্লো"
+    override val statusDnsBlocked = "DNS ব্লকড"
+    override val statusDpiBlocked = "DPI / TLS ব্লক"
+    override val statusProxyRedirect = "Proxy / রিডাইরেক্ট"
+    override val statusHttpBlocked = "HTTP ব্লকড"
+    override val statusTimeout = "ব্লকড / টাইমআউট"
+    override val dohStatusLabel = "Cloudflare DoH"
+    override val dohWorking = "সচল"
+    override val dohBlocked = "ব্লকড"
+    override val tipDnsFix = "ISP DNS ব্লক বা পয়জনিং। Private DNS দিন: 1dot1dot1dot1.cloudflare-dns.com"
+    override val tipDpiFix = "TLS/SNI DPI ব্লক ধরা পড়েছে।"
+    override val tipProxyFix = "ISP রিডাইরেক্ট বা Proxy ইন্টারসেপশন পাওয়া গেছে।"
+    override val tipSlowFix = "সাইট খুলছে, তবে রেসপন্স ধীর — থ্রটলিং বা দূরবর্তী রাউট হতে পারে।"
 
-    naLabel = "N/A",
-    probeBlockedLabel = "প্রোব ব্লকড",
-    interruptedBadge = "অসম্পূর্ণ",
-    peakBadge = "পিক",
-    peakFullLabel = "পিক আওয়ার (8 PM – 11 PM)",
-    offPeakBadge = "অফ-পিক",
-    enableLocationToggle = "Location টগল চালু করুন",
-    locationOffChannelsHint = "ফোনের Location (GPS) টগল বন্ধ আছে — আশেপাশের Wi-Fi Channel স্ক্যান করতে চালু করুন।",
-    privateDnsLabel = "Private DNS",
-    privateDnsOff = "Off",
-    privateDnsAuto = "Automatic",
-    privateDnsCustomPrefix = "Custom: ",
-    privateDnsUnsupported = "Off (Android <9)",
-    appsNotScannedTitle = "স্ক্যান হয়নি",
-    appsNotScannedHint = "অ্যাপ/সাইট চালু না ব্লকড দেখতে 'সব স্ক্যান' চাপ দিন।",
-    resetBtn = "রিসেট",
-    statusNotScanned = "স্ক্যান হয়নি",
-    untestedLabel = "অপরীক্ষিত",
-    passedLabel = "পাস",
-    slowHighRttLabel = "ধীর (High RTT)",
-    failedLabel = "ব্যর্থ / ব্লকড",
-    verifyBtn = "যাচাই",
-    gameCacheTitle = "Game Cache চেক (BD)",
-    gameCacheSubtitle = "Steam, Epic, Riot/Valorant ও EA লোকাল ISP Cache",
-    gameCacheCheckBtn = "চেক",
-    gameCacheActive = "Cache চালু",
-    gameCacheNone = "Cache নেই (CDN স্বাভাবিক)",
-    gameCacheUnreachable = "Cache ত্রুটি",
-    detailsToggleLabel = "বিস্তারিত",
-    privateDnsGameCacheWarning = "Private DNS চালু আছে — এতে আপনার ISP-এর লোকাল Game Cache বাইপাস হয়ে যেতে পারে।",
-    visualEffectsTitle = "ভিজ্যুয়াল ইফেক্ট",
-    visualEffectsAuto = "Auto",
-    visualEffectsGlass = "Liquid Glass",
-    visualEffectsSolid = "Solid / Low-RAM",
-    loadMoreBtn = "আরও দেখুন",
+    override val reportTitle = "রিপোর্ট ও হিস্ট্রি"
+    override val reportSubtitle = "ভেরিফিকেশন চেকলিস্ট ও সেভড টেস্ট"
+    override val connectionChecklistTitle = "কানেকশন ভেরিফিকেশন"
+    override val shareReport = "রিপোর্ট শেয়ার"
+    override val converterTitle = "Mbps ↔ MB/s কনভার্টার"
+    override val converterSubtitle = "Mbps ÷ 8 = আসল ডাউনলোড MB/s"
+    override val ispAveragesTitle = "ISP গড় স্পিড"
+    override val testsCount = "টি টেস্ট"
+    override val noHistoryYet = "এখনো কোনো টেস্ট সেভ হয়নি"
+    override val noHistoryDesc = "ISP তুলনা করতে একটি স্পিড টেস্ট চালান।"
+    override val clearHistoryTitle = "সব হিস্ট্রি মুছবেন?"
+    override val clearHistoryBody = "এই ফোনে সেভ থাকা সব স্পিড টেস্টের রেকর্ড মুছে যাবে।"
+    override val clearBtn = "মুছুন"
+    override val cancelBtn = "বাতিল"
+    override val deleteBtn = "মুছে ফেলুন"
+    override val testDetailsTitle = "স্পিড টেস্টের বিস্তারিত"
+    override val checkYoutube = "YouTube 1080p/4K (GGC)"
+    override val checkPlayStore = "Play Store ডাউনলোড (GGC)"
+    override val checkFtp = "BDIX FTP লোকাল পিয়ারিং"
+    override val checkMovieCdn = "Cache / CDN স্পিড"
 
-    permPhoneTitle = "ফোন স্টেট (Cellular 5G/4G ও SIM)",
-    permPhoneDesc = "অ্যাক্টিভ ডেটা SIM, অপারেটর MCC-MNC ও লাইভ 5G/4G/3G/2G নেটওয়ার্ক দেখতে ব্যবহৃত হয়।",
-    mobileDataWarning = "Mobile Data চালু — টেস্টে ~50–250 MB ডেটা খরচ হতে পারে",
-    mobileDataModePill = "Mobile Data · Raw ইন্টারন্যাশনাল",
-    cellularCardTitle = "সেলুলার নেটওয়ার্ক ও টাওয়ার তথ্য",
-    cellularCardSubtitle = "অপারেটর, 5G/4G ব্যান্ড, সিগন্যাল ও টাওয়ার টেলিমেট্রি",
-    cellularRefreshBtn = "রিফ্রেশ",
-    cellularGrantPermRow = "ব্যান্ড ও Cell ID দেখতে Phone/Location পারমিশন দিন",
-    cellularLocationOffRow = "ব্যান্ড ও Cell ID দেখতে ফোনের Location চালু করুন",
-    cellularCarrierLabel = "অপারেটর (MCC-MNC)",
-    cellularNetworkTypeLabel = "নেটওয়ার্ক জেনারেশন",
-    cellularBandLabel = "অ্যাক্টিভ ব্যান্ড",
-    cellularSignalQualityLabel = "সিগন্যাল মান",
-    cellularTowerDistanceLabel = "আনুমানিক টাওয়ার দূরত্ব",
-    cellularUnavailableModem = "পাওয়া যায়নি (মডেম থেকে হাইড)",
-    cellularHiddenByModem = "মডেম থেকে হাইড",
-    signalGreat = "দারুণ",
-    signalGood = "ভালো",
-    signalFair = "মোটামুটি",
-    signalWeak = "দুর্বল",
-    naMobileDataLabel = "প্রযোজ্য নয় (Mobile Data)",
-    checkGameCache = "লোকাল ISP Game Cache (Steam / Epic / Riot / EA)",
-    filterWifi = "Wi-Fi",
-    filterCellular = "Cellular",
-    durationAutoCellularNote = "Wi-Fi: 8s · Mobile Data: 5s (বদলাতে ট্যাপ করুন)"
-)
+    override val settingsTitle = "সেটিংস"
+    override val settingsSubtitle = "ভাষা, থিম ও টেস্ট ইঞ্জিন"
+    override val languageTitle = "ভাষা / Language"
+    override val appearanceTitle = "থিম ও লুক"
+    override val themeDarkAmoled = "ডার্ক"
+    override val themeLight = "লাইট"
+    override val themeSystem = "সিস্টেম"
+    override val testConfigTitle = "স্পিড টেস্ট সেটিংস"
+    override val speedUnitLabel = "স্পিড ইউনিট"
+    override val testDurationLabel = "টেস্টের সময়কাল"
+    override val threadsLabel = "প্যারালাল কানেকশন"
+    override val customEndpointsTitle = "কাস্টম URL ও হোস্ট"
+    override val customRawUrlLabel = "কাস্টম Raw ফাইল URL"
+    override val customBdixUrlLabel = "কাস্টম BDIX / Cache URL"
+    override val uptimeHostLabel = "আপটাইম মনিটর হোস্ট"
+    override val saveBtn = "সেভ করুন"
+    override val permissionsCardTitle = "অ্যাপ পারমিশন"
+    override val buyingGuideTitle = "BD ব্রডব্যান্ড ও হার্ডওয়্যার গাইড"
+    override val aboutDesc = "বাংলাদেশের ব্রডব্যান্ড ও মোবাইল ডেটার জন্য নেটিভ Android নেটওয়ার্ক ডায়াগনস্টিক টুলকিট — Raw বনাম Cache/BDIX স্পিড, Wi-Fi Channel, Cellular রেডিও, Game Cache ও ব্লক চেক।"
+    override val invalidUrlToast = "সঠিক http:// অথবা https:// লিংক দিন"
+    override val broadbandGuideRowTitle = "ব্রডব্যান্ড ও হার্ডওয়্যার গাইড"
+    override val broadbandGuideRowSubtitle = "Raw vs Cache, Gigabit রাউটার, ONU ও CAT6"
+    override val settingSavedToast = "সেটিংস সেভ হয়েছে"
+    override val tapToExpand = "দেখতে চাপ দিন"
+    override val nodesCountSuffix = "টি নোড"
+
+    override val naLabel = "N/A"
+    override val probeBlockedLabel = "প্রোব ব্লকড"
+    override val interruptedBadge = "অসম্পূর্ণ"
+    override val peakBadge = "পিক"
+    override val peakFullLabel = "পিক আওয়ার (8 PM – 11 PM)"
+    override val offPeakBadge = "অফ-পিক"
+    override val enableLocationToggle = "Location টগল চালু করুন"
+    override val locationOffChannelsHint = "ফোনের Location (GPS) টগল বন্ধ আছে — আশেপাশের Wi-Fi Channel স্ক্যান করতে চালু করুন।"
+    override val privateDnsLabel = "Private DNS"
+    override val privateDnsOff = "Off"
+    override val privateDnsAuto = "Automatic"
+    override val privateDnsCustomPrefix = "Custom: "
+    override val privateDnsUnsupported = "Off (Android <9)"
+    override val appsNotScannedTitle = "স্ক্যান হয়নি"
+    override val appsNotScannedHint = "অ্যাপ/সাইট চালু না ব্লকড দেখতে 'সব স্ক্যান' চাপ দিন।"
+    override val resetBtn = "রিসেট"
+    override val statusNotScanned = "স্ক্যান হয়নি"
+    override val untestedLabel = "অপরীক্ষিত"
+    override val passedLabel = "পাস"
+    override val slowHighRttLabel = "ধীর (High RTT)"
+    override val failedLabel = "ব্যর্থ / ব্লকড"
+    override val verifyBtn = "যাচাই"
+    override val gameCacheTitle = "Game Cache চেক (BD)"
+    override val gameCacheSubtitle = "Steam, Epic, Riot/Valorant ও EA লোকাল ISP Cache"
+    override val gameCacheCheckBtn = "চেক"
+    override val gameCacheActive = "Cache চালু"
+    override val gameCacheNone = "Cache নেই (CDN স্বাভাবিক)"
+    override val gameCacheUnreachable = "Cache ত্রুটি"
+    override val detailsToggleLabel = "বিস্তারিত"
+    override val privateDnsGameCacheWarning = "Private DNS চালু আছে — এতে আপনার ISP-এর লোকাল Game Cache বাইপাস হয়ে যেতে পারে।"
+    override val visualEffectsTitle = "ভিজ্যুয়াল ইফেক্ট"
+    override val visualEffectsAuto = "Auto"
+    override val visualEffectsGlass = "Liquid Glass"
+    override val visualEffectsSolid = "Solid / Low-RAM"
+    override val loadMoreBtn = "আরও দেখুন"
+
+    override val permPhoneTitle = "ফোন স্টেট (Cellular 5G/4G ও SIM)"
+    override val permPhoneDesc = "অ্যাক্টিভ ডেটা SIM, অপারেটর MCC-MNC ও লাইভ 5G/4G/3G/2G নেটওয়ার্ক দেখতে ব্যবহৃত হয়।"
+    override val mobileDataWarning = "Mobile Data চালু — টেস্টে ~50–250 MB ডেটা খরচ হতে পারে"
+    override val mobileDataModePill = "Mobile Data · Raw ইন্টারন্যাশনাল"
+    override val cellularCardTitle = "সেলুলার নেটওয়ার্ক ও টাওয়ার তথ্য"
+    override val cellularCardSubtitle = "অপারেটর, 5G/4G ব্যান্ড, সিগন্যাল ও টাওয়ার টেলিমেট্রি"
+    override val cellularRefreshBtn = "রিফ্রেশ"
+    override val cellularGrantPermRow = "ব্যান্ড ও Cell ID দেখতে Phone/Location পারমিশন দিন"
+    override val cellularLocationOffRow = "ব্যান্ড ও Cell ID দেখতে ফোনের Location চালু করুন"
+    override val cellularCarrierLabel = "অপারেটর (MCC-MNC)"
+    override val cellularNetworkTypeLabel = "নেটওয়ার্ক জেনারেশন"
+    override val cellularBandLabel = "অ্যাক্টিভ ব্যান্ড"
+    override val cellularSignalQualityLabel = "সিগন্যাল মান"
+    override val cellularTowerDistanceLabel = "আনুমানিক টাওয়ার দূরত্ব"
+    override val cellularUnavailableModem = "পাওয়া যায়নি (মডেম থেকে হাইড)"
+    override val cellularHiddenByModem = "মডেম থেকে হাইড"
+    override val signalGreat = "দারুণ"
+    override val signalGood = "ভালো"
+    override val signalFair = "মোটামুটি"
+    override val signalWeak = "দুর্বল"
+    override val naMobileDataLabel = "প্রযোজ্য নয় (Mobile Data)"
+    override val checkGameCache = "লোকাল ISP Game Cache (Steam / Epic / Riot / EA)"
+    override val filterWifi = "Wi-Fi"
+    override val filterCellular = "Cellular"
+    override val durationAutoCellularNote = "Wi-Fi: 8s · Mobile Data: 5s (বদলাতে ট্যাপ করুন)"
+
+    override val autoBestServer = "Auto — সেরা সার্ভার"
+    override val autoBestServerDesc = "আপনার ISP ও লোকেশনের সবচেয়ে দ্রুত সার্ভার বেছে নেয়"
+    override val autoRawServerDesc = "Auto (Singapore Raw Intl) · সাবমেরিন রুট"
+    override val autoRawFallbackTag = "রিজিওনাল ফলব্যাক"
+    override val searchServersPlaceholder = "ISP, শহর বা সার্ভার খুঁজুন…"
+    override val yourIspBadge = "আপনার ISP"
+    override val localBdixTab = "Cache / BDIX"
+    override val intlRawTab = "Raw Speed"
+    override val capWeb = "ওয়েব"
+    override val capGaming = "গেমিং"
+    override val capVideo = "ভিডিও"
+    override val capCalls = "কল"
+    override val serversDiscovering = "সেরা সার্ভার খোঁজা হচ্ছে…"
+    override val noServersFound = "কোনো সার্ভার পাওয়া যায়নি"
+    override val bdixShort = "Cache/BDIX"
+}
 
 fun stringsFor(lang: AppLanguage): AppStrings = when (lang) {
     AppLanguage.EN -> EnglishStrings
     AppLanguage.BN -> BanglaStrings
 }
 
-val LocalStrings = staticCompositionLocalOf { EnglishStrings }
+val LocalStrings = staticCompositionLocalOf<AppStrings> { EnglishStrings }

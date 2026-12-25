@@ -3,9 +3,7 @@ package com.pulsenet.speedtest.ui.screens
 import android.content.Intent
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -100,7 +98,7 @@ fun ReportScreen(
                 .background(MaterialTheme.colorScheme.background)
                 .statusBarsPadding()
                 .padding(horizontal = 16.dp)
-                .padding(top = 10.dp, bottom = 8.dp)
+                .padding(top = 10.dp, bottom = 10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -110,7 +108,7 @@ fun ReportScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = s.reportTitle,
-                        style = MaterialTheme.typography.headlineLarge,
+                        style = MaterialTheme.typography.headlineMedium,
                         color = p.primaryText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -144,7 +142,7 @@ fun ReportScreen(
                 }
             }
         }
-        HorizontalDivider(color = p.divider.copy(alpha = 0.55f))
+        HorizontalDivider(thickness = 0.5.dp, color = p.divider)
 
         LazyColumn(
             modifier = Modifier
@@ -276,9 +274,8 @@ fun ReportScreen(
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .background(p.surfaceNested)
-                            .border(BorderStroke(1.dp, p.border), RoundedCornerShape(10.dp))
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -459,55 +456,51 @@ fun ReportScreen(
                             // Connection transport badge: Wi-Fi or Cellular (5G/4G/3G/2G)
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(RoundedCornerShape(8.dp))
                                     .background(
                                         if (res.isCellular) p.accentSecondary.copy(alpha = 0.16f)
                                         else p.surfaceNested
                                     )
-                                    .border(
-                                        BorderStroke(
-                                            0.75.dp,
-                                            if (res.isCellular) p.accentSecondary.copy(alpha = 0.45f) else p.border
-                                        ),
-                                        RoundedCornerShape(6.dp)
-                                    )
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    .padding(horizontal = 7.dp, vertical = 2.dp)
                             ) {
                                 Text(
                                     text = res.connectionBadgeLabel,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (res.isCellular) p.accentSecondary else p.secondaryText,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(RoundedCornerShape(8.dp))
                                     .background(if (res.isPeakHour) p.statusWarn.copy(alpha = 0.16f) else p.surfaceNested)
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    .padding(horizontal = 7.dp, vertical = 2.dp)
                             ) {
                                 Text(
                                     text = if (res.isPeakHour) s.peakBadge else s.offPeakBadge,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (res.isPeakHour) p.statusWarn else p.secondaryText,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             if (interrupted) {
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
+                                        .clip(RoundedCornerShape(8.dp))
                                         .background(p.statusBad.copy(alpha = 0.16f))
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                                        .padding(horizontal = 7.dp, vertical = 2.dp)
                                 ) {
                                     Text(
                                         text = s.interruptedBadge,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         color = p.statusBad,
-                                        maxLines = 1
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -519,8 +512,8 @@ fun ReportScreen(
                     Text(res.ispName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = p.primaryText)
                     Spacer(modifier = Modifier.height(4.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("↓ ${formatSpeedPair(res.downloadMbps, unit)}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = p.primaryText)
-                        Text("↑ ${formatSpeedPair(res.uploadMbps, unit)}", style = MaterialTheme.typography.bodyMedium, color = p.secondaryText)
+                        Text("↓ ${formatSpeedPair(res.downloadMbps, unit)}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = p.downloadAccent)
+                        Text("↑ ${formatSpeedPair(res.uploadMbps, unit)}", style = MaterialTheme.typography.bodyMedium, color = p.accentSecondary)
                         Text(if (res.hasValidPing) formatLatencyMs(res.pingMs, s.naLabel) else s.naLabel, style = MaterialTheme.typography.bodySmall, color = p.secondaryText)
                         Text(if (interrupted) "—" else res.qualityGrade, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = if (interrupted) p.statusBad else p.accent)
                     }
@@ -530,7 +523,7 @@ fun ReportScreen(
                 item(key = "load_more", contentType = "load_more") {
                     MatteCard(
                         modifier = Modifier.fillMaxWidth(),
-                        cornerRadius = 14.dp,
+                        cornerRadius = 16.dp,
                         contentPadding = PaddingValues(vertical = 14.dp, horizontal = 16.dp),
                         onClick = { historyLimit += HISTORY_PAGE_SIZE }
                     ) {
@@ -601,9 +594,9 @@ fun ReportScreen(
                             color = p.statusBad
                         )
                     }
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = p.divider)
-                    Text("${s.download}: ${formatNum(r.downloadMbps)} Mbps (${formatNum(r.downloadMbps / 8.0)} MB/s)", color = p.primaryText)
-                    Text("${s.upload}: ${formatNum(r.uploadMbps)} Mbps (${formatNum(r.uploadMbps / 8.0)} MB/s)", color = p.primaryText)
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), thickness = 0.5.dp, color = p.divider)
+                    Text("${s.download}: ${formatNum(r.downloadMbps)} Mbps (${formatNum(r.downloadMbps / 8.0)} MB/s)", color = p.downloadAccent, fontWeight = FontWeight.SemiBold)
+                    Text("${s.upload}: ${formatNum(r.uploadMbps)} Mbps (${formatNum(r.uploadMbps / 8.0)} MB/s)", color = p.accentSecondary, fontWeight = FontWeight.SemiBold)
                     Text("${s.ping}: $pingStr", color = p.secondaryText)
                     Text(jitterLossStr, color = p.secondaryText)
                     Text("${s.bufferbloat}: $bloatStr · ${s.consistency}: ${r.consistencyPercent}%", color = p.secondaryText)
@@ -641,9 +634,25 @@ fun ReportScreen(
 @Composable
 private fun ReportMetricLine(label: String, value: String) {
     val p = LocalPulsePalette.current
-    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 3.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = p.secondaryText)
-        Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = p.primaryText)
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.SemiBold,
+            color = p.primaryText,
+            textAlign = TextAlign.End,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
     }
 }
 
@@ -669,19 +678,14 @@ private fun AutoVerificationRow(label: String, item: VerificationCheckItem) {
         Box(
             modifier = Modifier
                 .size(20.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(if (item.status == VerificationStatus.PASSED) p.statusGood else p.surfaceNested)
-                .border(
-                    BorderStroke(
-                        1.dp,
-                        when (item.status) {
-                            VerificationStatus.PASSED -> p.statusGood
-                            VerificationStatus.SLOW -> p.statusWarn
-                            VerificationStatus.FAILED -> p.statusBad
-                            VerificationStatus.NOT_APPLICABLE, VerificationStatus.UNTESTED -> p.border
-                        }
-                    ),
-                    RoundedCornerShape(6.dp)
+                .clip(RoundedCornerShape(7.dp))
+                .background(
+                    when (item.status) {
+                        VerificationStatus.PASSED -> p.statusGood
+                        VerificationStatus.SLOW -> p.statusWarn.copy(alpha = 0.16f)
+                        VerificationStatus.FAILED -> p.statusBad.copy(alpha = 0.16f)
+                        else -> p.surfaceNested
+                    }
                 ),
             contentAlignment = Alignment.Center
         ) {

@@ -324,4 +324,169 @@ object PulseIcons {
             }
         }
     }
+
+    val ArrowDownCircle: ImageVector by lazy {
+        icon("ArrowDownCircle") {
+            path(stroke = stroke, strokeLineWidth = 1.8f) {
+                moveTo(12f, 3.5f)
+                arcTo(8.5f, 8.5f, 0f, true, true, 11.99f, 3.5f)
+                close()
+            }
+            path(stroke = stroke, strokeLineWidth = 1.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(12f, 8.2f)
+                verticalLineTo(15.6f)
+                moveTo(8.8f, 12.6f)
+                lineTo(12f, 15.8f)
+                lineTo(15.2f, 12.6f)
+            }
+        }
+    }
+
+    val ArrowUpCircle: ImageVector by lazy {
+        icon("ArrowUpCircle") {
+            path(stroke = stroke, strokeLineWidth = 1.8f) {
+                moveTo(12f, 3.5f)
+                arcTo(8.5f, 8.5f, 0f, true, true, 11.99f, 3.5f)
+                close()
+            }
+            path(stroke = stroke, strokeLineWidth = 1.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(12f, 15.8f)
+                verticalLineTo(8.4f)
+                moveTo(8.8f, 11.4f)
+                lineTo(12f, 8.2f)
+                lineTo(15.2f, 11.4f)
+            }
+        }
+    }
+
+    val Server: ImageVector by lazy {
+        icon("Server") {
+            path(stroke = stroke, strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(5f, 5.5f)
+                horizontalLineTo(19f)
+                verticalLineTo(10.5f)
+                horizontalLineTo(5f)
+                close()
+                moveTo(5f, 13.5f)
+                horizontalLineTo(19f)
+                verticalLineTo(18.5f)
+                horizontalLineTo(5f)
+                close()
+            }
+            path(fill = stroke) {
+                moveTo(8f, 7.2f)
+                arcTo(0.9f, 0.9f, 0f, true, true, 8f, 9f)
+                arcTo(0.9f, 0.9f, 0f, true, true, 8f, 7.2f)
+                close()
+                moveTo(8f, 15.2f)
+                arcTo(0.9f, 0.9f, 0f, true, true, 8f, 17f)
+                arcTo(0.9f, 0.9f, 0f, true, true, 8f, 15.2f)
+                close()
+            }
+        }
+    }
+
+    val Bolt: ImageVector by lazy {
+        icon("Bolt") {
+            path(stroke = stroke, strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(13.2f, 3.2f)
+                lineTo(6.2f, 13.2f)
+                horizontalLineTo(12f)
+                lineTo(10.8f, 20.8f)
+                lineTo(17.8f, 10.8f)
+                horizontalLineTo(12f)
+                close()
+            }
+        }
+    }
+
+    val Search: ImageVector by lazy {
+        icon("Search") {
+            path(stroke = stroke, strokeLineWidth = 1.9f, strokeLineCap = StrokeCap.Round) {
+                moveTo(10.8f, 4.2f)
+                arcTo(6.6f, 6.6f, 0f, true, true, 10.79f, 4.2f)
+                close()
+                moveTo(15.8f, 15.8f)
+                lineTo(20f, 20f)
+            }
+        }
+    }
+
+    val Close: ImageVector by lazy {
+        icon("Close") {
+            path(stroke = stroke, strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round) {
+                moveTo(6.5f, 6.5f)
+                lineTo(17.5f, 17.5f)
+                moveTo(17.5f, 6.5f)
+                lineTo(6.5f, 17.5f)
+            }
+        }
+    }
+
+    val Gamepad: ImageVector by lazy {
+        icon("Gamepad") {
+            path(stroke = stroke, strokeLineWidth = 1.7f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(6.5f, 8.5f)
+                horizontalLineTo(17.5f)
+                curveTo(19.5f, 8.5f, 20.8f, 10.2f, 20.4f, 12.2f)
+                lineTo(19.6f, 16.2f)
+                curveTo(19.3f, 17.6f, 17.7f, 18.2f, 16.6f, 17.3f)
+                lineTo(14.5f, 15.5f)
+                horizontalLineTo(9.5f)
+                lineTo(7.4f, 17.3f)
+                curveTo(6.3f, 18.2f, 4.7f, 17.6f, 4.4f, 16.2f)
+                lineTo(3.6f, 12.2f)
+                curveTo(3.2f, 10.2f, 4.5f, 8.5f, 6.5f, 8.5f)
+                close()
+                moveTo(8.5f, 11.2f)
+                verticalLineTo(13.8f)
+                moveTo(7.2f, 12.5f)
+                horizontalLineTo(9.8f)
+            }
+            path(fill = stroke) {
+                moveTo(15.5f, 11f)
+                arcTo(0.8f, 0.8f, 0f, true, true, 15.5f, 12.6f)
+                arcTo(0.8f, 0.8f, 0f, true, true, 15.5f, 11f)
+                close()
+                moveTo(17.3f, 12.6f)
+                arcTo(0.8f, 0.8f, 0f, true, true, 17.3f, 14.2f)
+                arcTo(0.8f, 0.8f, 0f, true, true, 17.3f, 12.6f)
+                close()
+            }
+        }
+    }
+
+    val Video: ImageVector by lazy {
+        icon("Video") {
+            path(stroke = stroke, strokeLineWidth = 1.7f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(4f, 6.5f)
+                horizontalLineTo(20f)
+                verticalLineTo(17.5f)
+                horizontalLineTo(4f)
+                close()
+            }
+            path(fill = stroke) {
+                moveTo(10.2f, 9.4f)
+                lineTo(15.2f, 12f)
+                lineTo(10.2f, 14.6f)
+                close()
+            }
+        }
+    }
+
+    val PhoneCall: ImageVector by lazy {
+        icon("PhoneCall") {
+            path(stroke = stroke, strokeLineWidth = 1.7f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(5.5f, 7.5f)
+                horizontalLineTo(14.5f)
+                verticalLineTo(16.5f)
+                horizontalLineTo(5.5f)
+                close()
+                moveTo(14.5f, 10.5f)
+                lineTo(19.5f, 8f)
+                verticalLineTo(16f)
+                lineTo(14.5f, 13.5f)
+            }
+        }
+    }
 }

@@ -31,7 +31,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.util.Locale
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -45,6 +48,11 @@ data class MainUiState(
     val isRefreshingCellular: Boolean = false,
     val isScanningChannels: Boolean = false,
     val selectedCategory: SpeedCategory = SpeedCategory.AUTO,
+    val rawServers: List<SpeedServer> = PulseCatalog.rawInternationalServers,
+    val cacheBdixServers: List<SpeedServer> = PulseCatalog.cacheBdixServers,
+    val isDiscoveringServers: Boolean = false,
+    val autoSelectRaw: Boolean = true,
+    val autoSelectCache: Boolean = true,
     val selectedRawServer: SpeedServer = PulseCatalog.rawInternationalServers.first(),
     val selectedCacheBdixServer: SpeedServer = PulseCatalog.cacheBdixServers.first(),
     val isTesting: Boolean = false,
@@ -87,6 +95,7 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
     private val prefs = AppPreferences(application)
     private val networkProvider = NetworkInfoProvider(application)
     private val speedEngine = SpeedTestEngine()
+    private val serverDiscoveryEngine = ServerDiscoveryEngine()
     private val diagnosticsEngine = DiagnosticsEngine()
     private val blockCheckEngine = BlockCheckEngine()
     private val gameCacheEngine = GameCacheEngine(application)
@@ -97,6 +106,7 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
 
     private var speedJob: Job? = null
     private var networkJob: Job? = null
+    private var serverDiscoveryJob: Job? = null
     private var cellularJob: Job? = null
     private var transportDebounceJob: Job? = null
     private var dnsJob: Job? = null
@@ -104,6 +114,7 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
     private var gameCacheJob: Job? = null
     private var uptimeJob: Job? = null
     private var blockScanJob: Job? = null
+    private val singleSiteJobs = CopyOnWriteArrayList<Job>()
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var lastObservedTransport: ActiveTransport? = null
     private var hasBootstrappedAfterFirstFrame = false
@@ -131,40 +142,46 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
         hasBootstrappedAfterFirstFrame = true
 
         viewModelScope.launch {
-            val (loadedHistory, customSites) = withContext(Dispatchers.IO) {
-                prefs.loadHistory().take(100) to prefs.loadCustomSites()
-            }
-            val allSites = PulseCatalog.defaultBdAppsList + customSites
-            val initialSites = allSites.map { SiteCheckResult(target = it) }
-            val lastRaw = loadedHistory.firstOrNull { it.category == SpeedCategory.RAW_INTL && !it.isInterruptedAnomaly() }
-                ?: loadedHistory.firstOrNull { it.category == SpeedCategory.RAW_INTL }
-            val lastCache = loadedHistory.firstOrNull { it.category == SpeedCategory.CACHE_BDIX && !it.isInterruptedAnomaly() }
-                ?: loadedHistory.firstOrNull { it.category == SpeedCategory.CACHE_BDIX }
+            try {
+                val (loadedHistory, customSites) = withContext(Dispatchers.IO) {
+                    prefs.loadHistory().take(100) to prefs.loadCustomSites()
+                }
+                val allSites = PulseCatalog.defaultBdAppsList + customSites
+                val initialSites = allSites.map { SiteCheckResult(target = it) }
+                val lastRaw = loadedHistory.firstOrNull { it.category == SpeedCategory.RAW_INTL && !it.isInterruptedAnomaly() }
+                    ?: loadedHistory.firstOrNull { it.category == SpeedCategory.RAW_INTL }
+                val lastCache = loadedHistory.firstOrNull { it.category == SpeedCategory.CACHE_BDIX && !it.isInterruptedAnomaly() }
+                    ?: loadedHistory.firstOrNull { it.category == SpeedCategory.CACHE_BDIX }
 
-            _uiState.update { st ->
-                st.copy(
-                    history = loadedHistory,
-                    lastRawResult = lastRaw,
-                    lastCacheBdixResult = lastCache,
-                    siteResults = initialSites,
-                    autoVerification = computeAutoVerification(
-                        cacheResult = lastCache,
-                        nodes = st.bdixNodes,
-                        sites = initialSites,
-                        gameCaches = st.gameCacheResults,
-                        latestHistory = loadedHistory.firstOrNull(),
-                        isCellularNow = st.networkInfo.isCellular
-                    ),
-                    qualityBreakdown = recomputeQuality(
-                        lastRaw,
-                        lastCache,
-                        st.networkInfo.router.routerQualityScore.takeIf { it > 0 },
-                        initialSites
+                _uiState.update { st ->
+                    st.copy(
+                        history = loadedHistory,
+                        lastRawResult = lastRaw,
+                        lastCacheBdixResult = lastCache,
+                        siteResults = initialSites,
+                        autoVerification = computeAutoVerification(
+                            cacheResult = lastCache,
+                            nodes = st.bdixNodes,
+                            sites = initialSites,
+                            gameCaches = st.gameCacheResults,
+                            latestHistory = loadedHistory.firstOrNull(),
+                            isCellularNow = st.networkInfo.isCellular
+                        ),
+                        qualityBreakdown = recomputeQuality(
+                            lastRaw,
+                            lastCache,
+                            st.networkInfo.router.routerQualityScore.takeIf { it > 0 },
+                            initialSites
+                        )
                     )
-                )
+                }
+                startNetworkObserver()
+                refreshNetworkInfo(triggerWifiScan = false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                // Keep UI alive even if storage/network bootstrap fails on restricted devices
             }
-            startNetworkObserver()
-            refreshNetworkInfo(triggerWifiScan = false)
         }
     }
 
@@ -212,22 +229,24 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun availableServersFor(category: SpeedCategory): List<SpeedServer> {
-        val s = _uiState.value.settings
+        val st = _uiState.value
+        val s = st.settings
         return when (category) {
             SpeedCategory.RAW_INTL, SpeedCategory.AUTO -> {
-                val list = PulseCatalog.rawInternationalServers.toMutableList()
-                if (s.customRawUrl.startsWith("http")) {
+                val list = st.rawServers.filterNot { it.isCustom }.toMutableList()
+                val parsedRaw = s.customRawUrl.toHttpUrlOrNull()
+                if (parsedRaw != null && (parsedRaw.scheme == "http" || parsedRaw.scheme == "https")) {
                     list.add(
                         0,
                         SpeedServer(
                             id = "custom_raw",
                             name = "Custom Raw Web URL",
-                            location = s.customRawUrl.removePrefix("https://").removePrefix("http://").substringBefore("/"),
+                            location = parsedRaw.host,
                             category = SpeedCategory.RAW_INTL,
-                            pingUrl = s.customRawUrl,
-                            downloadUrl = s.customRawUrl,
-                            fallbackDownloadUrl = "https://sgp.download.datapacket.com/100mb.bin",
-                            uploadUrl = "https://speed.cloudflare.com/__up",
+                            pingUrl = parsedRaw.toString(),
+                            downloadUrl = parsedRaw.toString(),
+                            fallbackDownloadUrl = "https://sin1-sgp.speedtest.network.ovh.net/speedtest/downloading",
+                            uploadUrl = "https://sin1-sgp.speedtest.network.ovh.net/speedtest/upload",
                             isCustom = true
                         )
                     )
@@ -235,17 +254,18 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
                 list
             }
             SpeedCategory.CACHE_BDIX -> {
-                val list = PulseCatalog.cacheBdixServers.toMutableList()
-                if (s.customBdixUrl.startsWith("http")) {
+                val list = st.cacheBdixServers.filterNot { it.isCustom }.toMutableList()
+                val parsedBdix = s.customBdixUrl.toHttpUrlOrNull()
+                if (parsedBdix != null && (parsedBdix.scheme == "http" || parsedBdix.scheme == "https")) {
                     list.add(
                         0,
                         SpeedServer(
                             id = "custom_bdix",
                             name = "Custom BDIX Server",
-                            location = s.customBdixUrl.removePrefix("https://").removePrefix("http://").substringBefore("/"),
+                            location = parsedBdix.host,
                             category = SpeedCategory.CACHE_BDIX,
-                            pingUrl = s.customBdixUrl,
-                            downloadUrl = s.customBdixUrl,
+                            pingUrl = parsedBdix.toString(),
+                            downloadUrl = parsedBdix.toString(),
                             fallbackDownloadUrl = "https://speed.cloudflare.com/__down?bytes=50000000",
                             uploadUrl = "https://speed.cloudflare.com/__up",
                             isCustom = true
@@ -265,33 +285,122 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
     fun refreshNetworkInfo(triggerWifiScan: Boolean = false) {
         networkJob?.cancel()
         networkJob = viewModelScope.launch {
-            _uiState.update {
-                it.copy(isRefreshingNetwork = true, isScanningChannels = triggerWifiScan)
-            }
-            val info = networkProvider.fetchNetworkInfo(triggerWifiScan = triggerWifiScan)
-            lastObservedTransport = info.activeTransport
-            _uiState.update { st ->
-                st.copy(
-                    networkInfo = info,
-                    isRefreshingNetwork = false,
-                    isScanningChannels = false,
-                    autoVerification = computeAutoVerification(
-                        cacheResult = st.lastCacheBdixResult,
-                        nodes = st.bdixNodes,
-                        sites = st.siteResults,
-                        gameCaches = st.gameCacheResults,
-                        latestHistory = st.history.firstOrNull(),
-                        isCellularNow = info.isCellular
-                    ),
-                    qualityBreakdown = recomputeQuality(
-                        st.lastRawResult,
-                        st.lastCacheBdixResult,
-                        info.router.routerQualityScore.takeIf { it > 0 },
-                        st.siteResults
+            try {
+                _uiState.update {
+                    it.copy(isRefreshingNetwork = true, isScanningChannels = triggerWifiScan)
+                }
+                val info = networkProvider.fetchNetworkInfo(triggerWifiScan = triggerWifiScan)
+                lastObservedTransport = info.activeTransport
+                _uiState.update { st ->
+                    st.copy(
+                        networkInfo = info,
+                        isRefreshingNetwork = false,
+                        isScanningChannels = false,
+                        autoVerification = computeAutoVerification(
+                            cacheResult = st.lastCacheBdixResult,
+                            nodes = st.bdixNodes,
+                            sites = st.siteResults,
+                            gameCaches = st.gameCacheResults,
+                            latestHistory = st.history.firstOrNull(),
+                            isCellularNow = info.isCellular
+                        ),
+                        qualityBreakdown = recomputeQuality(
+                            st.lastRawResult,
+                            st.lastCacheBdixResult,
+                            info.router.routerQualityScore.takeIf { it > 0 },
+                            st.siteResults
+                        )
                     )
-                )
+                }
+                if (info.isConnected) {
+                    discoverBestServers(info)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                _uiState.update { it.copy(isRefreshingNetwork = false, isScanningChannels = false) }
             }
         }
+    }
+
+    /**
+     * Automatically discovers closest dedicated BD/global ISP speedtest servers for the user's
+     * current IP & ISP name and concurrently measures lowest-latency Raw & Cache/BDIX servers.
+     */
+    fun discoverBestServers(infoOverride: NetworkInfo? = null) {
+        serverDiscoveryJob?.cancel()
+        serverDiscoveryJob = viewModelScope.launch {
+            try {
+                val info = infoOverride ?: _uiState.value.networkInfo
+                if (!info.isConnected) return@launch
+                _uiState.update { it.copy(isDiscoveringServers = true) }
+                val result = serverDiscoveryEngine.discoverAndBenchmark(
+                    ispName = info.ispName,
+                    countryName = info.country,
+                    baseRawServers = availableServersFor(SpeedCategory.RAW_INTL).let { cur ->
+                        val custom = cur.filter { it.isCustom }
+                        custom + PulseCatalog.rawInternationalServers
+                    },
+                    baseCacheServers = availableServersFor(SpeedCategory.CACHE_BDIX).let { cur ->
+                        val custom = cur.filter { it.isCustom }
+                        custom + PulseCatalog.cacheBdixServers
+                    },
+                    isCellular = info.isCellular
+                )
+                _uiState.update { st ->
+                    val nextRaw = if (st.autoSelectRaw) {
+                        result.bestRawServer
+                    } else {
+                        result.rawServers.firstOrNull { it.id == st.selectedRawServer.id } ?: st.selectedRawServer
+                    }
+                    val nextCache = if (st.autoSelectCache) {
+                        result.bestCacheBdixServer
+                    } else {
+                        result.cacheBdixServers.firstOrNull { it.id == st.selectedCacheBdixServer.id } ?: st.selectedCacheBdixServer
+                    }
+                    st.copy(
+                        rawServers = result.rawServers,
+                        cacheBdixServers = result.cacheBdixServers,
+                        selectedRawServer = nextRaw,
+                        selectedCacheBdixServer = nextCache,
+                        isDiscoveringServers = false
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                _uiState.update { it.copy(isDiscoveringServers = false) }
+            }
+        }
+    }
+
+    fun enableAutoServer(category: SpeedCategory) {
+        _uiState.update { st ->
+            when (category) {
+                SpeedCategory.CACHE_BDIX -> st.copy(
+                    autoSelectCache = true,
+                    selectedCacheBdixServer = st.cacheBdixServers.firstOrNull { it.measuredPingMs > 0 && it.isIspMatch }
+                        ?: st.cacheBdixServers.firstOrNull { it.measuredPingMs > 0 }
+                        ?: st.selectedCacheBdixServer
+                )
+                else -> {
+                    val fallbackIds = setOf("ovh_bom", "jio_bom", "tata_chn")
+                    val preferredRaw = st.rawServers.firstOrNull { it.isCustom && it.measuredPingMs > 0 }
+                        ?: st.rawServers.filter { !it.isCustom && it.countryCode == "SG" && it.measuredPingMs > 0 }
+                            .minByOrNull { it.measuredPingMs }
+                        ?: st.rawServers.filter { !it.isCustom && it.id in fallbackIds && it.measuredPingMs > 0 }
+                            .minByOrNull { it.measuredPingMs }
+                        ?: st.rawServers.firstOrNull { it.measuredPingMs > 0 }
+                        ?: st.rawServers.firstOrNull { it.countryCode == "SG" }
+                        ?: st.selectedRawServer
+                    st.copy(
+                        autoSelectRaw = true,
+                        selectedRawServer = preferredRaw
+                    )
+                }
+            }
+        }
+        discoverBestServers()
     }
 
     fun refreshCellularInfo() {
@@ -317,7 +426,6 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
 
     fun setLanguage(lang: AppLanguage) = updateSettings { it.copy(language = lang) }
     fun setThemeMode(mode: ThemeMode) = updateSettings { it.copy(themeMode = mode) }
-    fun setPureAmoled(enabled: Boolean) = updateSettings { it.copy(pureAmoled = enabled) }
     fun setVisualEffectsMode(mode: VisualEffectsMode) = updateSettings { it.copy(visualEffectsMode = mode) }
     fun setSpeedUnit(unit: SpeedUnit) = updateSettings { it.copy(speedUnit = unit) }
     fun setTestDuration(sec: Int) = updateSettings {
@@ -325,20 +433,44 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
     }
     fun setParallelThreads(threads: Int) = updateSettings { it.copy(parallelThreads = threads.coerceIn(1, 8)) }
 
-    fun saveCustomEndpoints(rawUrl: String, bdixUrl: String, uptimeHost: String) {
+    private fun sanitizeHostInput(raw: String): String {
+        val cleaned = raw.trim()
+            .removePrefix("https://")
+            .removePrefix("http://")
+            .substringBefore("/")
+            .substringBefore("?")
+            .substringBefore("#")
+            .substringBefore(":")
+            .lowercase(Locale.US)
+        val valid = cleaned.isNotBlank() &&
+            cleaned.length <= 253 &&
+            cleaned.all { it.isLetterOrDigit() || it == '.' || it == '-' } &&
+            !cleaned.startsWith(".") && !cleaned.endsWith(".")
+        return if (valid) cleaned else ""
+    }
+
+    fun saveCustomEndpoints(rawUrl: String, bdixUrl: String, uptimeHost: String): Boolean {
+        val trimRaw = rawUrl.trim()
+        val trimBdix = bdixUrl.trim()
+        val rawValid = trimRaw.isEmpty() || trimRaw.toHttpUrlOrNull()?.let { it.scheme == "http" || it.scheme == "https" } == true
+        val bdixValid = trimBdix.isEmpty() || trimBdix.toHttpUrlOrNull()?.let { it.scheme == "http" || it.scheme == "https" } == true
+        if (!rawValid || !bdixValid) return false
+
+        val cleanHost = sanitizeHostInput(uptimeHost).ifEmpty { "1.1.1.1" }
         updateSettings {
             it.copy(
-                customRawUrl = rawUrl.trim(),
-                customBdixUrl = bdixUrl.trim(),
-                uptimeHost = uptimeHost.trim().ifEmpty { "1.1.1.1" }
+                customRawUrl = trimRaw,
+                customBdixUrl = trimBdix,
+                uptimeHost = cleanHost
             )
         }
         availableServersFor(SpeedCategory.RAW_INTL).firstOrNull()?.let { srv ->
-            if (srv.isCustom) _uiState.update { it.copy(selectedRawServer = srv) }
+            if (srv.isCustom) _uiState.update { it.copy(selectedRawServer = srv, autoSelectRaw = false) }
         }
         availableServersFor(SpeedCategory.CACHE_BDIX).firstOrNull()?.let { srv ->
-            if (srv.isCustom) _uiState.update { it.copy(selectedCacheBdixServer = srv) }
+            if (srv.isCustom) _uiState.update { it.copy(selectedCacheBdixServer = srv, autoSelectCache = false) }
         }
+        return true
     }
 
     private fun updateSettings(transform: (AppSettings) -> AppSettings) {
@@ -356,8 +488,8 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
     fun selectServer(server: SpeedServer) {
         _uiState.update { st ->
             when (server.category) {
-                SpeedCategory.CACHE_BDIX -> st.copy(selectedCacheBdixServer = server)
-                else -> st.copy(selectedRawServer = server)
+                SpeedCategory.CACHE_BDIX -> st.copy(selectedCacheBdixServer = server, autoSelectCache = false)
+                else -> st.copy(selectedRawServer = server, autoSelectRaw = false)
             }
         }
     }
@@ -378,10 +510,12 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
 
         val state = _uiState.value
         val initialStep = if (state.selectedCategory == SpeedCategory.AUTO && !state.networkInfo.isCellular) 1 else 0
+        serverDiscoveryJob?.cancel()
         speedJob = viewModelScope.launch {
             _uiState.update {
                 it.copy(
                     isTesting = true,
+                    isDiscoveringServers = false,
                     activeAutoStep = initialStep,
                     phase = TestPhase.PING,
                     progress = 0.02f,
@@ -403,11 +537,24 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
             }
 
             try {
-                val info = networkProvider.fetchNetworkInfo(triggerWifiScan = false)
-                lastObservedTransport = info.activeTransport
-                _uiState.update { it.copy(networkInfo = info) }
+                // Fast transport check (<1ms) — never block GO on slow GeoIP/DoH/CellInfo calls if we already have valid info
+                val liveTransport = networkProvider.detectActiveTransport()
+                val cached = _uiState.value.networkInfo
+                val canReuseCached = cached.isConnected &&
+                    cached.activeTransport == liveTransport &&
+                    cached.publicIp != "—"
+                val info = if (canReuseCached) {
+                    lastObservedTransport = liveTransport
+                    cached
+                } else {
+                    val fetched = networkProvider.fetchNetworkInfo(triggerWifiScan = false)
+                    lastObservedTransport = fetched.activeTransport
+                    _uiState.update { it.copy(networkInfo = fetched) }
+                    fetched
+                }
 
-                val durationSec = effectiveTestDurationSec(info, _uiState.value.settings)
+                val latest = _uiState.value
+                val durationSec = effectiveTestDurationSec(info, latest.settings)
                 var runRaw: SpeedResult? = null
                 var runCache: SpeedResult? = null
                 val effectiveMode: SpeedCategory
@@ -416,40 +563,40 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
                     // Mobile Data: automatically skip BDIX/Cache test and run Raw International only
                     effectiveMode = SpeedCategory.RAW_INTL
                     _uiState.update { it.copy(activeAutoStep = 0) }
-                    val res = runSingleServerTest(state.selectedRawServer, info, durationSec)
+                    val res = runSingleServerTest(latest.selectedRawServer, info, durationSec)
                     runRaw = res
                     recordResult(res)
                 } else {
-                    effectiveMode = state.selectedCategory
-                    when (state.selectedCategory) {
+                    effectiveMode = latest.selectedCategory
+                    when (latest.selectedCategory) {
                         SpeedCategory.RAW_INTL -> {
-                            val res = runSingleServerTest(state.selectedRawServer, info, durationSec)
+                            val res = runSingleServerTest(latest.selectedRawServer, info, durationSec)
                             runRaw = res
                             recordResult(res)
                         }
                         SpeedCategory.CACHE_BDIX -> {
-                            val res = runSingleServerTest(state.selectedCacheBdixServer, info, durationSec)
+                            val res = runSingleServerTest(latest.selectedCacheBdixServer, info, durationSec)
                             runCache = res
                             recordResult(res)
                         }
                         SpeedCategory.AUTO -> {
                             _uiState.update { it.copy(activeAutoStep = 1) }
-                            val rawRes = runSingleServerTest(state.selectedRawServer, info, durationSec)
+                            val rawRes = runSingleServerTest(latest.selectedRawServer, info, durationSec)
                             runRaw = rawRes
                             recordResult(rawRes)
 
-                            delay(400)
+                            delay(350)
                             _uiState.update {
                                 it.copy(activeAutoStep = 2, downloadSamples = emptyList(), uploadSamples = emptyList())
                             }
-                            val cacheRes = runSingleServerTest(state.selectedCacheBdixServer, info, durationSec)
+                            val cacheRes = runSingleServerTest(_uiState.value.selectedCacheBdixServer, info, durationSec)
                             runCache = cacheRes
                             recordResult(cacheRes)
                         }
                     }
                 }
 
-                val primary = runRaw ?: runCache!!
+                val primary = runRaw ?: runCache ?: throw IllegalStateException("No speed test result produced")
                 val cur = _uiState.value
                 val quality = recomputeQuality(
                     runRaw ?: cur.lastRawResult,
@@ -617,9 +764,15 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
         dnsJob?.cancel()
         dnsJob = viewModelScope.launch {
             _uiState.update { it.copy(isBenchmarkingDns = true) }
-            val results = diagnosticsEngine.runDnsBenchmark()
+            val results = diagnosticsEngine.runDnsBenchmark(_uiState.value.networkInfo.dnsServers)
             _uiState.update { it.copy(dnsBenchmarks = results, isBenchmarkingDns = false) }
         }
+    }
+
+    fun verifyConnectionChecklist() {
+        if (_uiState.value.networkInfo.isCellular) return
+        checkBdixNodes()
+        checkGameCaches()
     }
 
     fun checkBdixNodes() {
@@ -717,6 +870,8 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
             blockScanJob?.cancel()
             _uiState.update { it.copy(isScanningSites = false) }
         }
+        singleSiteJobs.forEach { it.cancel() }
+        singleSiteJobs.clear()
     }
 
     /**
@@ -730,12 +885,15 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
         stopNetworkObserver()
         speedJob?.cancel()
         networkJob?.cancel()
+        serverDiscoveryJob?.cancel()
         cellularJob?.cancel()
         uptimeJob?.cancel()
         dnsJob?.cancel()
         bdixNodesJob?.cancel()
         gameCacheJob?.cancel()
         blockScanJob?.cancel()
+        singleSiteJobs.forEach { it.cancel() }
+        singleSiteJobs.clear()
         _uiState.update {
             it.copy(
                 isTesting = false,
@@ -753,6 +911,8 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
 
     fun resetSiteChecks() {
         blockScanJob?.cancel()
+        singleSiteJobs.forEach { it.cancel() }
+        singleSiteJobs.clear()
         _uiState.update { st ->
             val resetList = st.siteResults.map { SiteCheckResult(target = it.target) }
             st.copy(
@@ -784,16 +944,26 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
             return
         }
 
-        val host = _uiState.value.settings.uptimeHost.ifBlank { "1.1.1.1" }
+        val host = sanitizeHostInput(_uiState.value.settings.uptimeHost).ifEmpty { "1.1.1.1" }
         _uiState.update { it.copy(isMonitoringUptime = true, uptimeStats = UptimeStats()) }
 
         uptimeJob = viewModelScope.launch {
             val points = mutableListOf<UptimePoint>()
             var disconnects = 0
             var wasDown = false
+            var resolvedAddr = diagnosticsEngine.resolvePreferredAddress(host)
+            var activePort: Int? = null
 
             while (isActive) {
-                val rtt = diagnosticsEngine.pingHostTcpMs(host, 443, 1800)
+                if (resolvedAddr == null) {
+                    resolvedAddr = diagnosticsEngine.resolvePreferredAddress(host)
+                }
+                val probe = resolvedAddr?.let { addr ->
+                    diagnosticsEngine.pingAddressAdaptiveMs(addr, preferredPort = activePort, timeoutMs = 1800)
+                }
+                val rtt = probe?.first
+                if (probe != null) activePort = probe.second
+
                 val isDown = rtt == null
                 if (isDown && !wasDown) disconnects++
                 wasDown = isDown
@@ -847,26 +1017,28 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
             }
 
             val sem = Semaphore(5)
-            var done = 0
+            val done = AtomicInteger(0)
             val total = targets.size.coerceAtLeast(1)
 
             coroutineScope {
-                targets.mapIndexed { idx, target ->
+                targets.map { target ->
                     async {
                         sem.withPermit {
                             _uiState.update { st ->
-                                val list = st.siteResults.toMutableList()
-                                list[idx] = list[idx].copy(status = BlockStatus.CHECKING)
+                                val list = st.siteResults.map { cur ->
+                                    if (cur.target.id == target.id) cur.copy(status = BlockStatus.CHECKING) else cur
+                                }
                                 st.copy(siteResults = list)
                             }
                             val res = blockCheckEngine.checkSite(target)
-                            done++
+                            val completed = done.incrementAndGet()
                             _uiState.update { st ->
-                                val list = st.siteResults.toMutableList()
-                                list[idx] = res
+                                val list = st.siteResults.map { cur ->
+                                    if (cur.target.id == target.id) res else cur
+                                }
                                 st.copy(
                                     siteResults = list,
-                                    scanProgress = done.toFloat() / total.toFloat(),
+                                    scanProgress = (completed.toFloat() / total.toFloat()).coerceIn(0f, 1f),
                                     autoVerification = computeAutoVerification(
                                         cacheResult = st.lastCacheBdixResult,
                                         nodes = st.bdixNodes,
@@ -893,11 +1065,7 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun addAndCheckCustomSite(rawDomain: String) {
-        val cleaned = rawDomain.trim()
-            .removePrefix("https://")
-            .removePrefix("http://")
-            .substringBefore("/")
-            .lowercase()
+        val cleaned = sanitizeHostInput(rawDomain)
         if (cleaned.isBlank() || !cleaned.contains(".")) return
 
         if (_uiState.value.siteResults.any { it.target.host.equals(cleaned, ignoreCase = true) }) {
@@ -922,65 +1090,78 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
             st.copy(siteResults = listOf(SiteCheckResult(target, BlockStatus.CHECKING)) + st.siteResults)
         }
 
-        viewModelScope.launch {
-            val res = blockCheckEngine.checkSite(target)
-            _uiState.update { st ->
-                val list = st.siteResults.map { if (it.target.id == target.id) res else it }
-                st.copy(
-                    siteResults = list,
-                    autoVerification = computeAutoVerification(
-                        cacheResult = st.lastCacheBdixResult,
-                        nodes = st.bdixNodes,
-                        sites = list,
-                        gameCaches = st.gameCacheResults,
-                        latestHistory = st.history.firstOrNull(),
-                        isCellularNow = st.networkInfo.isCellular
-                    ),
-                    qualityBreakdown = recomputeQuality(
-                        st.lastRawResult,
-                        st.lastCacheBdixResult,
-                        st.networkInfo.router.routerQualityScore.takeIf { it > 0 },
-                        list
+        lateinit var job: Job
+        job = viewModelScope.launch {
+            try {
+                val res = blockCheckEngine.checkSite(target)
+                _uiState.update { st ->
+                    val list = st.siteResults.map { if (it.target.id == target.id) res else it }
+                    st.copy(
+                        siteResults = list,
+                        autoVerification = computeAutoVerification(
+                            cacheResult = st.lastCacheBdixResult,
+                            nodes = st.bdixNodes,
+                            sites = list,
+                            gameCaches = st.gameCacheResults,
+                            latestHistory = st.history.firstOrNull(),
+                            isCellularNow = st.networkInfo.isCellular
+                        ),
+                        qualityBreakdown = recomputeQuality(
+                            st.lastRawResult,
+                            st.lastCacheBdixResult,
+                            st.networkInfo.router.routerQualityScore.takeIf { it > 0 },
+                            list
+                        )
                     )
-                )
+                }
+            } finally {
+                singleSiteJobs.remove(job)
             }
         }
+        singleSiteJobs.add(job)
     }
 
     fun recheckSingleSite(host: String) {
-        val idx = _uiState.value.siteResults.indexOfFirst { it.target.host.equals(host, ignoreCase = true) }
-        if (idx < 0) return
-        val target = _uiState.value.siteResults[idx].target
+        val target = _uiState.value.siteResults.firstOrNull {
+            it.target.host.equals(host, ignoreCase = true)
+        }?.target ?: return
         _uiState.update { st ->
-            val list = st.siteResults.toMutableList()
-            list[idx] = list[idx].copy(status = BlockStatus.CHECKING)
+            val list = st.siteResults.map { cur ->
+                if (cur.target.id == target.id) cur.copy(status = BlockStatus.CHECKING) else cur
+            }
             st.copy(siteResults = list)
         }
-        viewModelScope.launch {
-            val res = blockCheckEngine.checkSite(target)
-            _uiState.update { st ->
-                val list = st.siteResults.toMutableList()
-                val curIdx = list.indexOfFirst { it.target.id == target.id }
-                if (curIdx >= 0) list[curIdx] = res
-                st.copy(
-                    siteResults = list,
-                    autoVerification = computeAutoVerification(
-                        cacheResult = st.lastCacheBdixResult,
-                        nodes = st.bdixNodes,
-                        sites = list,
-                        gameCaches = st.gameCacheResults,
-                        latestHistory = st.history.firstOrNull(),
-                        isCellularNow = st.networkInfo.isCellular
-                    ),
-                    qualityBreakdown = recomputeQuality(
-                        st.lastRawResult,
-                        st.lastCacheBdixResult,
-                        st.networkInfo.router.routerQualityScore.takeIf { it > 0 },
-                        list
+        lateinit var job: Job
+        job = viewModelScope.launch {
+            try {
+                val res = blockCheckEngine.checkSite(target)
+                _uiState.update { st ->
+                    val list = st.siteResults.map { cur ->
+                        if (cur.target.id == target.id) res else cur
+                    }
+                    st.copy(
+                        siteResults = list,
+                        autoVerification = computeAutoVerification(
+                            cacheResult = st.lastCacheBdixResult,
+                            nodes = st.bdixNodes,
+                            sites = list,
+                            gameCaches = st.gameCacheResults,
+                            latestHistory = st.history.firstOrNull(),
+                            isCellularNow = st.networkInfo.isCellular
+                        ),
+                        qualityBreakdown = recomputeQuality(
+                            st.lastRawResult,
+                            st.lastCacheBdixResult,
+                            st.networkInfo.router.routerQualityScore.takeIf { it > 0 },
+                            list
+                        )
                     )
-                )
+                }
+            } finally {
+                singleSiteJobs.remove(job)
             }
         }
+        singleSiteJobs.add(job)
     }
 
     fun removeCustomSite(id: String) {
@@ -1166,11 +1347,14 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
         speedEngine.cancel()
         speedJob?.cancel()
         networkJob?.cancel()
+        serverDiscoveryJob?.cancel()
         cellularJob?.cancel()
         dnsJob?.cancel()
         bdixNodesJob?.cancel()
         gameCacheJob?.cancel()
         uptimeJob?.cancel()
         blockScanJob?.cancel()
+        singleSiteJobs.forEach { it.cancel() }
+        singleSiteJobs.clear()
     }
 }

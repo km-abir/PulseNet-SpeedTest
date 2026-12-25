@@ -32,6 +32,7 @@
 -dontwarn org.codehaus.mojo.animal_sniffer.**
 
 # Lifecycle ViewModels & DI-constructed classes (reflection via AndroidViewModelFactory / JSR-330)
+-keep class com.pulsenet.speedtest.viewmodel.PulseNetViewModel { *; }
 -keepclassmembers class * extends androidx.lifecycle.ViewModel {
     <init>(...);
 }
@@ -48,6 +49,7 @@
     <fields>;
     <methods>;
 }
+-keep class dev.chrisbanes.haze.** { *; }
 -dontwarn dev.chrisbanes.haze.**
 
 # Kotlin Coroutines runtime hooks

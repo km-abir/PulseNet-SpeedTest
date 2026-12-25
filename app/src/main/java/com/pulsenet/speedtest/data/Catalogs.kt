@@ -2,148 +2,322 @@ package com.pulsenet.speedtest.data
 
 object PulseCatalog {
 
-    // 100% live-verified, unthrottled 10G/100G uncached international servers (zero BD local ISP cache!)
+    private fun intl10gServer(
+        id: String,
+        name: String,
+        location: String,
+        sponsor: String,
+        countryCode: String,
+        region: String,
+        host: String,
+        manualOnly: Boolean = false
+    ) = SpeedServer(
+        id = id,
+        name = name,
+        location = location,
+        category = SpeedCategory.RAW_INTL,
+        pingUrl = "https://$host/",
+        downloadUrl = "https://$host/download?size=50000000",
+        fallbackDownloadUrl = "https://sin1-sgp.speedtest.network.ovh.net/speedtest/downloading",
+        uploadUrl = "https://$host/upload",
+        sponsor = sponsor,
+        countryCode = countryCode,
+        region = region,
+        manualOnly = manualOnly
+    )
+
+    private fun ovhOstServer(
+        id: String,
+        name: String,
+        location: String,
+        countryCode: String,
+        region: String,
+        host: String,
+        fallbackDownloadUrl: String,
+        manualOnly: Boolean = false
+    ) = SpeedServer(
+        id = id,
+        name = name,
+        location = location,
+        category = SpeedCategory.RAW_INTL,
+        pingUrl = "https://$host/",
+        downloadUrl = "https://$host/speedtest/downloading",
+        fallbackDownloadUrl = fallbackDownloadUrl,
+        uploadUrl = "https://$host/speedtest/upload",
+        sponsor = "OVHcloud",
+        countryCode = countryCode,
+        region = region,
+        manualOnly = manualOnly
+    )
+
+    // Live-verified Tier-1 uncached Raw International servers (6-stream HTTP 200 verified).
+    // Singapore nodes are the default Auto benchmark for BD ISPs; long-haul nodes are manual-only.
     val rawInternationalServers = listOf(
+        ovhOstServer(
+            id = "ovh_sg",
+            name = "Singapore · OVHcloud",
+            location = "Singapore · Submarine Cable (Raw Intl)",
+            countryCode = "SG",
+            region = "Asia",
+            host = "sin1-sgp.speedtest.network.ovh.net",
+            fallbackDownloadUrl = "https://sgp.download.datapacket.com/100mb.bin"
+        ),
         SpeedServer(
             id = "dp_sg",
-            name = "Singapore · Raw Intl",
-            location = "DataPacket SG · 10G Uncached Submarine",
+            name = "Singapore · DataPacket",
+            location = "Singapore · Submarine Cable (Raw Intl)",
             category = SpeedCategory.RAW_INTL,
             pingUrl = "https://sgp.download.datapacket.com/",
             downloadUrl = "https://sgp.download.datapacket.com/100mb.bin",
-            fallbackDownloadUrl = "https://proof.ovh.net/files/100Mb.dat",
-            uploadUrl = "https://speed.cloudflare.com/__up"
+            fallbackDownloadUrl = "https://sin1-sgp.speedtest.network.ovh.net/speedtest/downloading",
+            uploadUrl = "https://sin1-sgp.speedtest.network.ovh.net/speedtest/upload",
+            sponsor = "DataPacket",
+            countryCode = "SG",
+            region = "Asia"
+        ),
+        intl10gServer(
+            id = "singtel_sg",
+            name = "Singapore · Singtel",
+            location = "Singapore · Submarine Cable (Raw Intl)",
+            sponsor = "Singtel",
+            countryCode = "SG",
+            region = "Asia",
+            host = "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net:8080"
+        ),
+        ovhOstServer(
+            id = "ovh_bom",
+            name = "Mumbai · OVHcloud",
+            location = "India · Regional Fallback",
+            countryCode = "IN",
+            region = "Asia",
+            host = "bom1-ynm1.speedtest.network.ovh.net",
+            fallbackDownloadUrl = "https://sin1-sgp.speedtest.network.ovh.net/speedtest/downloading"
+        ),
+        intl10gServer(
+            id = "tata_chn",
+            name = "Chennai · Tata Play",
+            location = "India · Regional Fallback",
+            sponsor = "Tata Play",
+            countryCode = "IN",
+            region = "Asia",
+            host = "speedtestchennai.tataplayfiber.co.in.prod.hosts.ooklaserver.net:8080"
+        ),
+        intl10gServer(
+            id = "jio_bom",
+            name = "Mumbai · Jio",
+            location = "India · Regional Fallback",
+            sponsor = "Jio",
+            countryCode = "IN",
+            region = "Asia",
+            host = "nvmbooklaspeed1.jioconnect.com.prod.hosts.ooklaserver.net:8080"
+        ),
+        intl10gServer(
+            id = "airtel_kol",
+            name = "Kolkata · Bharti Airtel",
+            location = "India · Terrestrial Link (ITC)",
+            sponsor = "Bharti Airtel",
+            countryCode = "IN",
+            region = "Asia",
+            host = "speedtestinf.airtel.in.prod.hosts.ooklaserver.net:8080"
         ),
         SpeedServer(
             id = "dp_hk",
-            name = "Hong Kong · Raw Asia",
-            location = "DataPacket HK · Uncached Asia",
+            name = "Hong Kong · DataPacket",
+            location = "Hong Kong · East Asia",
             category = SpeedCategory.RAW_INTL,
             pingUrl = "https://hkg.download.datapacket.com/",
             downloadUrl = "https://hkg.download.datapacket.com/100mb.bin",
-            fallbackDownloadUrl = "https://sgp.download.datapacket.com/100mb.bin",
-            uploadUrl = "https://speed.cloudflare.com/__up"
+            fallbackDownloadUrl = "https://sin1-sgp.speedtest.network.ovh.net/speedtest/downloading",
+            uploadUrl = "https://sin1-sgp.speedtest.network.ovh.net/speedtest/upload",
+            sponsor = "DataPacket",
+            countryCode = "HK",
+            region = "Asia",
+            manualOnly = true
         ),
         SpeedServer(
             id = "dp_jp",
-            name = "Tokyo · Raw Japan",
-            location = "DataPacket JP · Package Speed Check",
+            name = "Tokyo · DataPacket",
+            location = "Japan · East Asia",
             category = SpeedCategory.RAW_INTL,
             pingUrl = "https://tyo.download.datapacket.com/",
             downloadUrl = "https://tyo.download.datapacket.com/100mb.bin",
-            fallbackDownloadUrl = "https://sgp.download.datapacket.com/100mb.bin",
-            uploadUrl = "https://speed.cloudflare.com/__up"
+            fallbackDownloadUrl = "https://sin1-sgp.speedtest.network.ovh.net/speedtest/downloading",
+            uploadUrl = "https://sin1-sgp.speedtest.network.ovh.net/speedtest/upload",
+            sponsor = "DataPacket",
+            countryCode = "JP",
+            region = "Asia",
+            manualOnly = true
         ),
-        SpeedServer(
-            id = "ovh_raw",
-            name = "OVHcloud · Raw Web",
-            location = "proof.ovh.net · Direct Raw Download",
-            category = SpeedCategory.RAW_INTL,
-            pingUrl = "https://proof.ovh.net/",
-            downloadUrl = "https://proof.ovh.net/files/100Mb.dat",
-            fallbackDownloadUrl = "https://sgp.download.datapacket.com/100mb.bin",
-            uploadUrl = "https://speed.cloudflare.com/__up"
+        ovhOstServer(
+            id = "ovh_lon",
+            name = "London · OVHcloud",
+            location = "United Kingdom · Europe",
+            countryCode = "GB",
+            region = "Europe",
+            host = "lon1-eri.speedtest.network.ovh.net",
+            fallbackDownloadUrl = "https://fra.download.datapacket.com/100mb.bin",
+            manualOnly = true
         ),
         SpeedServer(
             id = "dp_eu",
-            name = "Frankfurt · Raw Europe",
-            location = "DataPacket DE · Uncached Europe",
+            name = "Frankfurt · DataPacket",
+            location = "Germany · Central Europe",
             category = SpeedCategory.RAW_INTL,
             pingUrl = "https://fra.download.datapacket.com/",
             downloadUrl = "https://fra.download.datapacket.com/100mb.bin",
-            fallbackDownloadUrl = "https://proof.ovh.net/files/100Mb.dat",
-            uploadUrl = "https://speed.cloudflare.com/__up"
+            fallbackDownloadUrl = "https://lon1-eri.speedtest.network.ovh.net/speedtest/downloading",
+            uploadUrl = "https://lon1-eri.speedtest.network.ovh.net/speedtest/upload",
+            sponsor = "DataPacket",
+            countryCode = "DE",
+            region = "Europe",
+            manualOnly = true
         ),
         SpeedServer(
-            id = "dp_ca",
-            name = "Toronto · Raw Canada",
-            location = "DataPacket CA · Long-Haul Raw",
+            id = "dp_nl",
+            name = "Amsterdam · DataPacket",
+            location = "Netherlands · Europe",
             category = SpeedCategory.RAW_INTL,
-            pingUrl = "https://tor.download.datapacket.com/",
-            downloadUrl = "https://tor.download.datapacket.com/100mb.bin",
-            fallbackDownloadUrl = "https://proof.ovh.net/files/100Mb.dat",
-            uploadUrl = "https://speed.cloudflare.com/__up"
+            pingUrl = "https://ams.download.datapacket.com/",
+            downloadUrl = "https://ams.download.datapacket.com/100mb.bin",
+            fallbackDownloadUrl = "https://lon1-eri.speedtest.network.ovh.net/speedtest/downloading",
+            uploadUrl = "https://lon1-eri.speedtest.network.ovh.net/speedtest/upload",
+            sponsor = "DataPacket",
+            countryCode = "NL",
+            region = "Europe",
+            manualOnly = true
+        ),
+        ovhOstServer(
+            id = "ovh_syd",
+            name = "Sydney · OVHcloud",
+            location = "Australia · Oceania",
+            countryCode = "AU",
+            region = "Oceania",
+            host = "syd1-sy2.speedtest.network.ovh.net",
+            fallbackDownloadUrl = "https://sin1-sgp.speedtest.network.ovh.net/speedtest/downloading",
+            manualOnly = true
+        ),
+        ovhOstServer(
+            id = "ovh_was",
+            name = "US East · OVHcloud",
+            location = "USA · Virginia",
+            countryCode = "US",
+            region = "Americas",
+            host = "was1-vin.speedtest.network.ovh.net",
+            fallbackDownloadUrl = "https://nyc.download.datapacket.com/100mb.bin",
+            manualOnly = true
+        ),
+        SpeedServer(
+            id = "dp_nyc",
+            name = "New York · DataPacket",
+            location = "USA · East Coast",
+            category = SpeedCategory.RAW_INTL,
+            pingUrl = "https://nyc.download.datapacket.com/",
+            downloadUrl = "https://nyc.download.datapacket.com/100mb.bin",
+            fallbackDownloadUrl = "https://was1-vin.speedtest.network.ovh.net/speedtest/downloading",
+            uploadUrl = "https://was1-vin.speedtest.network.ovh.net/speedtest/upload",
+            sponsor = "DataPacket",
+            countryCode = "US",
+            region = "Americas",
+            manualOnly = true
         )
     )
 
-    // Combined Bangladesh Cache / CDN / BDIX local peering servers
+    private fun bdIspServer(id: String, sponsor: String, city: String, host: String) = SpeedServer(
+        id = id,
+        name = sponsor,
+        location = "$city · BD",
+        category = SpeedCategory.CACHE_BDIX,
+        pingUrl = "https://$host/",
+        downloadUrl = "https://$host/download?size=25000000",
+        fallbackDownloadUrl = "http://$host/download?size=25000000",
+        uploadUrl = "https://$host/upload",
+        sponsor = sponsor,
+        countryCode = "BD",
+        region = city
+    )
+
+    // Curated live-verified major Bangladesh ISP dedicated speedtest servers + Cloudflare Dhaka Edge
     val cacheBdixServers = listOf(
         SpeedServer(
             id = "cf_dac_bdix",
-            name = "Dhaka Edge · Cache / BDIX",
-            location = "Cloudflare DAC · BD Local Peering & CDN",
+            name = "Cloudflare Dhaka (DAC)",
+            location = "Dhaka · Local Edge & BDIX",
             category = SpeedCategory.CACHE_BDIX,
             pingUrl = "https://speed.cloudflare.com/__down?bytes=0",
-            downloadUrl = "https://speed.cloudflare.com/__down?bytes=100000000",
-            fallbackDownloadUrl = "https://speed.cloudflare.com/__down?bytes=50000000",
-            uploadUrl = "https://speed.cloudflare.com/__up"
+            downloadUrl = "https://speed.cloudflare.com/__down?bytes=50000000",
+            fallbackDownloadUrl = "https://speed.cloudflare.com/__down?bytes=25000000",
+            uploadUrl = "https://speed.cloudflare.com/__up",
+            sponsor = "Cloudflare",
+            countryCode = "BD",
+            region = "Dhaka"
         ),
-        SpeedServer(
-            id = "cf_fast_cdn",
-            name = "Cloudflare Global CDN",
-            location = "Nearest High-Speed Anycast Edge",
-            category = SpeedCategory.CACHE_BDIX,
-            pingUrl = "https://speed.cloudflare.com/__down?bytes=0",
-            downloadUrl = "https://speed.cloudflare.com/__down?bytes=100000000",
-            fallbackDownloadUrl = "https://speed.cloudflare.com/__down?bytes=50000000",
-            uploadUrl = "https://speed.cloudflare.com/__up"
-        ),
-        SpeedServer(
-            id = "bdix_circleftp",
-            name = "CircleFTP · BDIX Peering",
-            location = "Dhaka · Circle Network (Auto-fallback)",
-            category = SpeedCategory.CACHE_BDIX,
-            pingUrl = "http://circleftp.net/",
-            downloadUrl = "http://circleftp.net/",
-            fallbackDownloadUrl = "https://speed.cloudflare.com/__down?bytes=100000000",
-            uploadUrl = "https://speed.cloudflare.com/__up"
-        ),
-        SpeedServer(
-            id = "bdix_sunplex",
-            name = "SunPlex · BDIX Peering",
-            location = "Dhaka · Vision Tech (Auto-fallback)",
-            category = SpeedCategory.CACHE_BDIX,
-            pingUrl = "https://sunplex.net/",
-            downloadUrl = "https://sunplex.net/",
-            fallbackDownloadUrl = "https://speed.cloudflare.com/__down?bytes=100000000",
-            uploadUrl = "https://speed.cloudflare.com/__up"
-        )
+        bdIspServer("bd_skyview", "Skyview Online Ltd", "Dhaka", "ookla.skyviewonline.com.prod.hosts.ooklaserver.net:8080"),
+        bdIspServer("bd_amberit", "AmberIT Ltd", "Dhaka", "speedtest.amberit.com.bd:8080"),
+        bdIspServer("bd_link3", "Link3 Technologies Ltd.", "Dhaka", "st.link3.net.prod.hosts.ooklaserver.net:8080"),
+        bdIspServer("bd_carnival", "Carnival Internet", "Dhaka", "speedtest-dhk.carnival.com.bd.prod.hosts.ooklaserver.net:8080"),
+        bdIspServer("bd_mime", "MiME Broadband", "Dhaka", "st.mimebd.com.prod.hosts.ooklaserver.net:8080"),
+        bdIspServer("bd_summit_dhk", "Summit Communications Ltd", "Dhaka", "speedtest.summitiig.net:8080"),
+        bdIspServer("bd_xeonbd", "XeonBD", "Dhaka", "speed.xeonbd.com:8080"),
+        bdIspServer("bd_mazeda", "Mazeda Networks Ltd", "Dhaka", "speedtest.mazeda.net.prod.hosts.ooklaserver.net:8080"),
+        bdIspServer("bd_banglalink", "Banglalink Digital", "Gazipur", "speedtest1.banglalink.net:8080"),
+        bdIspServer("bd_grameencyber", "Grameen CyberNet Ltd", "Dhaka", "speedtest.grameencybernet.net.prod.hosts.ooklaserver.net:8080"),
+        bdIspServer("bd_exord", "Exord Online", "Dhaka", "speedtest.exordonline.com.prod.hosts.ooklaserver.net:8080"),
+        bdIspServer("bd_bbts", "BBTS", "Dhaka", "speedtest.bbts-online.net.prod.hosts.ooklaserver.net:8080"),
+        bdIspServer("bd_summit_ctg", "Summit Communications Ltd", "Chattogram", "speedtest.ctg.summitiig.net:8080"),
+        bdIspServer("bd_colbd", "Chittagong Online (COLBD)", "Chattogram", "speedtest.colbd.com:8080"),
+        bdIspServer("bd_solbd", "SOL-BD", "Sylhet", "speedtest.sol-bd.com.prod.hosts.ooklaserver.net:8080")
     )
 
+    // Verified live Bangladesh BDIX, local IXP, CDN & FTP nodes
     val bdixAndCacheNodes = listOf(
         BdixNodeStatus("Cloudflare Dhaka (DAC)", "speed.cloudflare.com", "Dhaka Edge Cache"),
         BdixNodeStatus("YouTube (GGC)", "www.youtube.com", "Google Global Cache"),
         BdixNodeStatus("Play Store (GGC)", "dl.google.com", "Play Store GGC"),
         BdixNodeStatus("Facebook / IG (FNA)", "www.facebook.com", "Meta Local Cache"),
         BdixNodeStatus("Netflix Open Connect", "www.netflix.com", "OCA Cache"),
+        BdixNodeStatus("BDIX Core Node", "speed.bdix.net", "BDIX IXP"),
         BdixNodeStatus("CircleFTP Server", "circleftp.net", "BDIX FTP"),
+        BdixNodeStatus("FTPBD Server", "ftpbd.net", "BDIX FTP"),
         BdixNodeStatus("SunPlex Media", "sunplex.net", "Movie CDN / BDIX"),
-        BdixNodeStatus("BDIX Exchange", "www.bdix.net", "IXP Portal"),
-        BdixNodeStatus("SamOnline FTP", "172.16.50.4", "BDIX FTP"),
-        BdixNodeStatus("FTPBD Media", "cdn.ftpbd.net", "Movie CDN / BDIX"),
+        BdixNodeStatus("XeonBD Mirror", "mirror.xeonbd.com", "BDIX Mirror"),
+        BdixNodeStatus("BUET / BdREN", "www.buet.ac.bd", "Local BD Route"),
         BdixNodeStatus("Prothom Alo (BD)", "www.prothomalo.com", "Local Route")
     )
 
+    // Live-verified game distribution CDN & LanCache domains
     val gameCacheTargets = listOf(
         GameCacheTarget(
             id = "gc_steam",
             platform = "Steam",
-            domains = listOf("lancache.steamcontent.com", "content1.steampowered.com")
+            domains = listOf(
+                "lancache.steamcontent.com",
+                "steampipe.akamaized.net",
+                "cdn.cloudflare.steamstatic.com"
+            )
         ),
         GameCacheTarget(
             id = "gc_epic",
             platform = "Epic Games",
-            domains = listOf("epicgames-download1.akamaized.net")
+            domains = listOf(
+                "epicgames-download1.akamaized.net",
+                "fastly-download.epicgames.com"
+            )
         ),
         GameCacheTarget(
             id = "gc_riot",
             platform = "Riot / Valorant",
-            domains = listOf("l3cdn.riotgames.com", "valorant.dyn.riotcdn.net")
+            domains = listOf(
+                "valorant.dyn.riotcdn.net",
+                "riotgamespatcher-a.akamaihd.net"
+            )
         ),
         GameCacheTarget(
             id = "gc_ea",
             platform = "EA",
-            domains = listOf("origin-a.akamaihd.net")
+            domains = listOf(
+                "origin-a.akamaihd.net",
+                "eaassets-a.akamaihd.net"
+            )
         )
     )
 
@@ -217,7 +391,7 @@ object PulseCatalog {
         SiteTarget("v_hoichoi", "Hoichoi", "www.hoichoi.tv", AppCategory.STREAMING,
             "Popular Bengali OTT platform; regional CDN check.",
             "জনপ্রিয় বাংলা OTT প্ল্যাটফর্ম; রিজিওনাল CDN চেক।"),
-        SiteTarget("v_chorki", "Chorki", "www.chorki.com", AppCategory.STREAMING,
+        SiteTarget("v_chorki", "Chorki", "chorki.com", AppCategory.STREAMING,
             "Popular local Bangladeshi OTT platform (BDIX/local check).",
             "জনপ্রিয় বাংলাদেশি OTT; লোকাল/BDIX রাউটিং চেক।"),
 

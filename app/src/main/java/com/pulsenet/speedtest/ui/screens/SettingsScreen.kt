@@ -1,8 +1,6 @@
 package com.pulsenet.speedtest.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,12 +40,11 @@ fun SettingsScreen(
     hasNotifications: Boolean,
     onSetLanguage: (AppLanguage) -> Unit,
     onSetTheme: (ThemeMode) -> Unit,
-    onSetPureAmoled: (Boolean) -> Unit,
     onSetVisualEffects: (VisualEffectsMode) -> Unit,
     onSetUnit: (SpeedUnit) -> Unit,
     onSetDuration: (Int) -> Unit,
     onSetThreads: (Int) -> Unit,
-    onSaveCustomEndpoints: (String, String, String) -> Unit,
+    onSaveCustomEndpoints: (String, String, String) -> Boolean,
     onRequestPermissions: () -> Unit,
     onShowMessage: (String) -> Unit
 ) {
@@ -73,11 +70,11 @@ fun SettingsScreen(
                 .background(MaterialTheme.colorScheme.background)
                 .statusBarsPadding()
                 .padding(horizontal = 16.dp)
-                .padding(top = 10.dp, bottom = 8.dp)
+                .padding(top = 10.dp, bottom = 10.dp)
         ) {
             Text(
                 text = s.settingsTitle,
-                style = MaterialTheme.typography.headlineLarge,
+                style = MaterialTheme.typography.headlineMedium,
                 color = p.primaryText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -92,7 +89,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        HorizontalDivider(color = p.divider.copy(alpha = 0.55f))
+        HorizontalDivider(thickness = 0.5.dp, color = p.divider)
 
         Column(
             modifier = Modifier
@@ -123,7 +120,7 @@ fun SettingsScreen(
             )
         }
 
-        // Appearance (Dark / Light / System + Pure AMOLED + Visual Effects)
+        // Appearance (AMOLED Dark / Light / System + Visual Effects)
         MatteCard(modifier = Modifier.fillMaxWidth()) {
             Text(s.appearanceTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = p.primaryText)
             Spacer(modifier = Modifier.height(10.dp))
@@ -145,43 +142,6 @@ fun SettingsScreen(
                     onShowMessage(s.settingSavedToast)
                 }
             )
-            Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = p.divider)
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = s.pureAmoledLabel,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = p.primaryText
-                    )
-                    Text(
-                        text = s.pureAmoledDesc,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = p.secondaryText
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Switch(
-                    checked = cfg.pureAmoled,
-                    onCheckedChange = {
-                        onSetPureAmoled(it)
-                        onShowMessage(s.settingSavedToast)
-                    },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = p.onAccent,
-                        checkedTrackColor = p.accent,
-                        uncheckedThumbColor = p.secondaryText,
-                        uncheckedTrackColor = p.surfaceNested,
-                        uncheckedBorderColor = p.border
-                    )
-                )
-            }
 
             Spacer(modifier = Modifier.height(12.dp))
             HorizontalDivider(color = p.divider)
@@ -325,8 +285,8 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(12.dp))
             Button(
                 onClick = {
-                    onSaveCustomEndpoints(rawUrl, bdixUrl, uptimeHost)
-                    onShowMessage(s.settingSavedToast)
+                    val saved = onSaveCustomEndpoints(rawUrl, bdixUrl, uptimeHost)
+                    onShowMessage(if (saved) s.settingSavedToast else s.invalidUrlToast)
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -380,9 +340,8 @@ fun SettingsScreen(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(p.surfaceNested)
-                        .border(BorderStroke(1.dp, p.border), RoundedCornerShape(10.dp)),
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(p.surfaceNested),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(PulseIcons.Book, contentDescription = null, tint = p.accent, modifier = Modifier.size(20.dp))
@@ -418,6 +377,7 @@ fun SettingsScreen(
         ModalBottomSheet(
             onDismissRequest = { showGuideSheet = false },
             sheetState = sheetState,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             containerColor = p.surface,
             contentColor = p.primaryText,
             tonalElevation = 0.dp
@@ -437,7 +397,7 @@ fun SettingsScreen(
                     fontWeight = FontWeight.Bold,
                     color = p.primaryText
                 )
-                HorizontalDivider(color = p.divider)
+                HorizontalDivider(thickness = 0.5.dp, color = p.divider)
 
                 val guideItems = if (isBn) PulseCatalog.fullGuideBn else PulseCatalog.fullGuideEn
                 guideItems.forEachIndexed { idx, (title, body) ->
@@ -447,7 +407,7 @@ fun SettingsScreen(
                         Text(body, style = MaterialTheme.typography.bodySmall, color = p.secondaryText)
                     }
                     if (idx < guideItems.lastIndex) {
-                        HorizontalDivider(color = p.divider)
+                        HorizontalDivider(thickness = 0.5.dp, color = p.divider)
                     }
                 }
 
@@ -463,10 +423,9 @@ fun SettingsScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .background(p.surfaceNested)
-                            .border(BorderStroke(1.dp, p.border), RoundedCornerShape(10.dp))
-                            .padding(12.dp)
+                            .padding(14.dp)
                     ) {
                         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = p.primaryText)
                         Spacer(modifier = Modifier.height(2.dp))

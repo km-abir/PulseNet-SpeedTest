@@ -17,12 +17,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.pulsenet.speedtest.R
 import com.pulsenet.speedtest.data.ThemeMode
+import com.pulsenet.speedtest.i18n.AppLanguage
 
-val GoogleSans = FontFamily(
-    Font(R.font.google_sans_regular, FontWeight.Normal),
-    Font(R.font.google_sans_medium, FontWeight.Medium),
-    Font(R.font.google_sans_bold, FontWeight.SemiBold),
-    Font(R.font.google_sans_bold, FontWeight.Bold)
+val PulseLatinFont = FontFamily(
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold)
+)
+
+val PulseBanglaFont = FontFamily(
+    Font(R.font.hind_siliguri_regular, FontWeight.Normal),
+    Font(R.font.hind_siliguri_medium, FontWeight.Medium),
+    Font(R.font.hind_siliguri_semibold, FontWeight.SemiBold),
+    Font(R.font.hind_siliguri_bold, FontWeight.Bold)
 )
 
 @Immutable
@@ -39,49 +47,50 @@ data class PulsePalette(
     val accent: Color,
     val onAccent: Color,
     val accentSubtle: Color,
+    val downloadAccent: Color,
     val accentSecondary: Color,
     val statusGood: Color,
     val statusWarn: Color,
     val statusBad: Color
 )
 
+// Pure AMOLED Black (#000000) with Apple-grade borderless tonal surfaces & Ookla Cyan-Blue/Violet telemetry
 private val DarkPulsePalette = PulsePalette(
     isDark = true,
-    background = Color(0xFF090B0E),
-    surface = Color(0xFF13161B),
-    surfaceNested = Color(0xFF1B1F27),
-    border = Color(0xFF222730),
-    divider = Color(0xFF222730),
-    primaryText = Color(0xFFF2F4F8),
-    secondaryText = Color(0xFF8E97A6),
-    tertiaryText = Color(0xFF647082),
-    accent = Color(0xFF10B981),
-    onAccent = Color(0xFF04130D),
-    accentSubtle = Color(0x2410B981),
-    accentSecondary = Color(0xFF3B82F6),
+    background = Color(0xFF000000),
+    surface = Color(0xFF0D1016),
+    surfaceNested = Color(0xFF151A24),
+    border = Color(0x14FFFFFF),
+    divider = Color(0x14FFFFFF),
+    primaryText = Color(0xFFF5F7FB),
+    secondaryText = Color(0xFF8E99AD),
+    tertiaryText = Color(0xFF5D687D),
+    accent = Color(0xFF0A84FF),
+    onAccent = Color(0xFFFFFFFF),
+    accentSubtle = Color(0x240A84FF),
+    downloadAccent = Color(0xFF00DFC4),
+    accentSecondary = Color(0xFFA26BFF),
     statusGood = Color(0xFF22C55E),
     statusWarn = Color(0xFFF59E0B),
-    statusBad = Color(0xFFEF4444)
+    statusBad = Color(0xFFFF453A)
 )
 
-private val AmoledDarkPulsePalette = DarkPulsePalette.copy(
-    background = Color(0xFF000000)
-)
-
+// Crisp Apple/Google Light surface with high-contrast Electric Blue & Teal/Violet telemetry
 private val LightPulsePalette = PulsePalette(
     isDark = false,
-    background = Color(0xFFF4F6F8),
+    background = Color(0xFFF3F5F9),
     surface = Color(0xFFFFFFFF),
-    surfaceNested = Color(0xFFF1F5F9),
-    border = Color(0xFFE2E8F0),
-    divider = Color(0xFFE2E8F0),
-    primaryText = Color(0xFF0F172A),
-    secondaryText = Color(0xFF64748B),
-    tertiaryText = Color(0xFF94A3B8),
-    accent = Color(0xFF059669),
+    surfaceNested = Color(0xFFEBEFF6),
+    border = Color(0x140F172A),
+    divider = Color(0x120F172A),
+    primaryText = Color(0xFF0B1220),
+    secondaryText = Color(0xFF5A677D),
+    tertiaryText = Color(0xFF8C99AE),
+    accent = Color(0xFF0071E3),
     onAccent = Color(0xFFFFFFFF),
-    accentSubtle = Color(0x1F059669),
-    accentSecondary = Color(0xFF2563EB),
+    accentSubtle = Color(0x1A0071E3),
+    downloadAccent = Color(0xFF00A693),
+    accentSecondary = Color(0xFF7C3AED),
     statusGood = Color(0xFF16A34A),
     statusWarn = Color(0xFFD97706),
     statusBad = Color(0xFFDC2626)
@@ -129,107 +138,196 @@ private fun colorSchemeFor(p: PulsePalette) = if (p.isDark) {
     )
 }
 
-// Keep letterSpacing = 0.sp on headings/labels/body so Bengali conjuncts & matras never clip or wrap awkwardly.
-val PulseTypography = Typography(
+// Apple SF Pro–inspired optical sizing and tabular numerals for Latin/numbers (Inter OFL)
+val EnglishTypography = Typography(
     displayLarge = TextStyle(
-        fontFamily = GoogleSans,
+        fontFamily = PulseLatinFont,
         fontWeight = FontWeight.Bold,
         fontSize = 52.sp,
         lineHeight = 56.sp,
-        letterSpacing = (-1.0).sp,
+        letterSpacing = (-1.4).sp,
         fontFeatureSettings = "tnum"
     ),
     displayMedium = TextStyle(
-        fontFamily = GoogleSans,
+        fontFamily = PulseLatinFont,
         fontWeight = FontWeight.Bold,
-        fontSize = 34.sp,
-        lineHeight = 40.sp,
-        letterSpacing = 0.sp,
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
+        letterSpacing = (-0.6).sp,
         fontFeatureSettings = "tnum"
     ),
     headlineLarge = TextStyle(
-        fontFamily = GoogleSans,
+        fontFamily = PulseLatinFont,
         fontWeight = FontWeight.Bold,
-        fontSize = 27.sp,
-        lineHeight = 34.sp,
-        letterSpacing = 0.sp
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.4).sp
     ),
     headlineMedium = TextStyle(
-        fontFamily = GoogleSans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp,
-        lineHeight = 27.sp,
-        letterSpacing = 0.sp
+        fontFamily = PulseLatinFont,
+        fontWeight = FontWeight.Bold,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        letterSpacing = (-0.3).sp
     ),
     titleLarge = TextStyle(
-        fontFamily = GoogleSans,
+        fontFamily = PulseLatinFont,
         fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.sp
+        letterSpacing = (-0.2).sp
     ),
     titleMedium = TextStyle(
-        fontFamily = GoogleSans,
-        fontWeight = FontWeight.Medium,
+        fontFamily = PulseLatinFont,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 15.sp,
         lineHeight = 21.sp,
-        letterSpacing = 0.sp
+        letterSpacing = (-0.1).sp
     ),
     titleSmall = TextStyle(
-        fontFamily = GoogleSans,
-        fontWeight = FontWeight.Medium,
+        fontFamily = PulseLatinFont,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 13.5.sp,
         lineHeight = 19.sp,
         letterSpacing = 0.sp
     ),
     bodyLarge = TextStyle(
-        fontFamily = GoogleSans,
+        fontFamily = PulseLatinFont,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.sp
     ),
     bodyMedium = TextStyle(
-        fontFamily = GoogleSans,
+        fontFamily = PulseLatinFont,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 19.sp,
         letterSpacing = 0.sp
     ),
     bodySmall = TextStyle(
-        fontFamily = GoogleSans,
+        fontFamily = PulseLatinFont,
         fontWeight = FontWeight.Normal,
-        fontSize = 11.5.sp,
-        lineHeight = 16.sp,
+        fontSize = 12.sp,
+        lineHeight = 17.sp,
         letterSpacing = 0.sp
     ),
     labelLarge = TextStyle(
-        fontFamily = GoogleSans,
+        fontFamily = PulseLatinFont,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 18.sp,
         letterSpacing = 0.sp
     ),
     labelMedium = TextStyle(
-        fontFamily = GoogleSans,
+        fontFamily = PulseLatinFont,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        letterSpacing = 0.sp
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     ),
     labelSmall = TextStyle(
-        fontFamily = GoogleSans,
+        fontFamily = PulseLatinFont,
         fontWeight = FontWeight.Medium,
-        fontSize = 10.5.sp,
-        lineHeight = 14.sp,
+        fontSize = 11.sp,
+        lineHeight = 15.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
+    )
+)
+
+// Hind Siliguri (Indian Type Foundry OFL) with letterSpacing = 0.sp and generous lineHeight
+// so Bengali matras, kar-signs, and conjuncts never clip vertically or horizontally.
+// Display numbers remain on Inter with tabular figures (tnum).
+val BanglaTypography = Typography(
+    displayLarge = EnglishTypography.displayLarge,
+    displayMedium = EnglishTypography.displayMedium,
+    headlineLarge = TextStyle(
+        fontFamily = PulseBanglaFont,
+        fontWeight = FontWeight.Bold,
+        fontSize = 26.sp,
+        lineHeight = 34.sp,
         letterSpacing = 0.sp
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = PulseBanglaFont,
+        fontWeight = FontWeight.Bold,
+        fontSize = 22.sp,
+        lineHeight = 30.sp,
+        letterSpacing = 0.sp
+    ),
+    titleLarge = TextStyle(
+        fontFamily = PulseBanglaFont,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 18.sp,
+        lineHeight = 26.sp,
+        letterSpacing = 0.sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = PulseBanglaFont,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 15.sp,
+        lineHeight = 23.sp,
+        letterSpacing = 0.sp
+    ),
+    titleSmall = TextStyle(
+        fontFamily = PulseBanglaFont,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.5.sp,
+        lineHeight = 21.sp,
+        letterSpacing = 0.sp
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = PulseBanglaFont,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 22.sp,
+        letterSpacing = 0.sp
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = PulseBanglaFont,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
+        lineHeight = 21.sp,
+        letterSpacing = 0.sp
+    ),
+    bodySmall = TextStyle(
+        fontFamily = PulseBanglaFont,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        lineHeight = 19.sp,
+        letterSpacing = 0.sp
+    ),
+    labelLarge = TextStyle(
+        fontFamily = PulseBanglaFont,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.sp
+    ),
+    labelMedium = TextStyle(
+        fontFamily = PulseBanglaFont,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
+    ),
+    labelSmall = TextStyle(
+        fontFamily = PulseBanglaFont,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 17.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 )
 
 @Composable
 fun PulseNetTheme(
     themeMode: ThemeMode,
-    pureAmoled: Boolean = false,
+    language: AppLanguage = AppLanguage.EN,
     content: @Composable () -> Unit
 ) {
     val isDark = when (themeMode) {
@@ -237,13 +335,9 @@ fun PulseNetTheme(
         ThemeMode.LIGHT -> false
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
-    val rawPalette = when {
-        isDark && pureAmoled -> AmoledDarkPulsePalette
-        isDark -> DarkPulsePalette
-        else -> LightPulsePalette
-    }
+    val rawPalette = if (isDark) DarkPulsePalette else LightPulsePalette
     val animSpec = androidx.compose.animation.core.tween<Color>(
-        durationMillis = 260,
+        durationMillis = 280,
         easing = androidx.compose.animation.core.FastOutSlowInEasing
     )
     val palette = rawPalette.copy(
@@ -258,11 +352,10 @@ fun PulseNetTheme(
         accent = androidx.compose.animation.animateColorAsState(rawPalette.accent, animSpec, label = "theme_accent").value,
         onAccent = androidx.compose.animation.animateColorAsState(rawPalette.onAccent, animSpec, label = "theme_on_accent").value,
         accentSubtle = androidx.compose.animation.animateColorAsState(rawPalette.accentSubtle, animSpec, label = "theme_accent_sub").value,
+        downloadAccent = androidx.compose.animation.animateColorAsState(rawPalette.downloadAccent, animSpec, label = "theme_dl").value,
         accentSecondary = androidx.compose.animation.animateColorAsState(rawPalette.accentSecondary, animSpec, label = "theme_accent2").value
     )
 
-    // Align LocalConfiguration night mode bit with effective app theme so Haze GlassStyle.regular
-    // automatically picks its dark/light tone even when in-app theme overrides OS dark mode.
     val baseConfig = androidx.compose.ui.platform.LocalConfiguration.current
     val themedConfig = androidx.compose.runtime.remember(baseConfig, isDark) {
         android.content.res.Configuration(baseConfig).apply {
@@ -275,13 +368,15 @@ fun PulseNetTheme(
         }
     }
 
+    val typography = if (language == AppLanguage.BN) BanglaTypography else EnglishTypography
+
     CompositionLocalProvider(
         LocalPulsePalette provides palette,
         androidx.compose.ui.platform.LocalConfiguration provides themedConfig
     ) {
         MaterialTheme(
             colorScheme = colorSchemeFor(palette),
-            typography = PulseTypography,
+            typography = typography,
             content = content
         )
     }

@@ -81,6 +81,13 @@ enum class PrivateDnsMode {
     UNSUPPORTED
 }
 
+enum class NatStatus {
+    UNKNOWN,
+    BEHIND_ROUTER_NAT,
+    CGNAT_SHARED,
+    DIRECT_PUBLIC_IP
+}
+
 @Immutable
 data class SpeedServer(
     val id: String,
@@ -91,7 +98,14 @@ data class SpeedServer(
     val downloadUrl: String,
     val fallbackDownloadUrl: String? = null,
     val uploadUrl: String? = null,
-    val isCustom: Boolean = false
+    val sponsor: String = "",
+    val countryCode: String = "",
+    val region: String = "",
+    val measuredPingMs: Int = -1,
+    val isIspMatch: Boolean = false,
+    val isAutoDiscovered: Boolean = false,
+    val isCustom: Boolean = false,
+    val manualOnly: Boolean = false
 )
 
 @Immutable
@@ -264,7 +278,7 @@ data class NetworkInfo(
     val localIp: String = "—",
     val gateway: String = "—",
     val dnsServers: List<String> = emptyList(),
-    val isCgnatLikely: Boolean = false,
+    val natStatus: NatStatus = NatStatus.UNKNOWN,
     val hasIpv6: Boolean = false,
     val dohReachable: Boolean? = null,
     val privateDnsMode: PrivateDnsMode = PrivateDnsMode.OFF,
@@ -428,6 +442,7 @@ data class GameCacheDomainDetail(
     val tcpRttMs: Double = -1.0,
     val httpCode: Int = -1,
     val httpHealthy: Boolean = false,
+    val cacheSource: String = "",
     val status: GameCacheStatus = GameCacheStatus.UNTESTED
 )
 
@@ -441,6 +456,7 @@ data class GameCacheResult(
     val tcpRttMs: Double = -1.0,
     val httpCode: Int = -1,
     val isPrivateIp: Boolean = false,
+    val cacheSource: String = "",
     val domainDetails: List<GameCacheDomainDetail> = emptyList()
 )
 
@@ -456,6 +472,5 @@ data class AppSettings(
     val customBdixUrl: String = "",
     val uptimeHost: String = "1.1.1.1",
     val onboardingCompleted: Boolean = false,
-    val pureAmoled: Boolean = false,
     val visualEffectsMode: VisualEffectsMode = VisualEffectsMode.AUTO
 )

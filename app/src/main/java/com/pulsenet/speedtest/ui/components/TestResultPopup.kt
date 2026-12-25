@@ -9,12 +9,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pulsenet.speedtest.data.SpeedCategory
 import com.pulsenet.speedtest.data.SpeedUnit
@@ -125,7 +125,8 @@ fun TestResultPopupOverlay(
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = p.primaryText,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             Box(
@@ -164,9 +165,8 @@ fun TestResultPopupOverlay(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(p.surfaceNested)
-                                .border(BorderStroke(1.dp, p.border), RoundedCornerShape(14.dp))
                                 .padding(14.dp)
                         ) {
                             Row(
@@ -184,15 +184,15 @@ fun TestResultPopupOverlay(
                                         Box(
                                             modifier = Modifier
                                                 .size(width = 12.dp, height = 5.dp)
-                                                .clip(RoundedCornerShape(3.dp))
+                                                .clip(CircleShape)
                                                 .background(
                                                     if (i <= video.tierLevel) {
                                                         when {
-                                                            video.tierLevel >= 4 -> p.statusGood
+                                                            video.tierLevel >= 4 -> p.downloadAccent
                                                             video.tierLevel == 3 -> p.accent
                                                             else -> p.statusWarn
                                                         }
-                                                    } else p.border
+                                                    } else p.divider
                                                 )
                                         )
                                     }
@@ -238,7 +238,7 @@ fun TestResultPopupOverlay(
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))
-                        HorizontalDivider(color = p.divider)
+                        HorizontalDivider(thickness = 0.5.dp, color = p.divider)
                         Spacer(modifier = Modifier.height(10.dp))
 
                         if (summary.modeUsed == SpeedCategory.AUTO && summary.rawResult != null && summary.cacheBdixResult != null) {
@@ -246,9 +246,9 @@ fun TestResultPopupOverlay(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                PopupSpeedCol(s.modeRaw, summary.rawResult.downloadMbps, unit, Modifier.weight(1f))
-                                PopupSpeedCol(s.modeCacheBdix, summary.cacheBdixResult.downloadMbps, unit, Modifier.weight(1f))
-                                PopupSpeedCol(s.upload, summary.primaryResult.uploadMbps, unit, Modifier.weight(1f))
+                                PopupSpeedCol(s.modeRaw, summary.rawResult.downloadMbps, unit, Modifier.weight(1f), p.accent)
+                                PopupSpeedCol(s.bdixShort, summary.cacheBdixResult.downloadMbps, unit, Modifier.weight(1f), p.downloadAccent)
+                                PopupSpeedCol(s.upload, summary.primaryResult.uploadMbps, unit, Modifier.weight(1f), p.accentSecondary)
                                 Column(modifier = Modifier.weight(0.8f), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(s.ping, style = MaterialTheme.typography.labelSmall, color = p.tertiaryText)
                                     Text(pingLabelText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = p.primaryText)
@@ -260,8 +260,8 @@ fun TestResultPopupOverlay(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                PopupSpeedCol(s.download, r.downloadMbps, unit, Modifier.weight(1f))
-                                PopupSpeedCol(s.upload, r.uploadMbps, unit, Modifier.weight(1f))
+                                PopupSpeedCol(s.download, r.downloadMbps, unit, Modifier.weight(1f), p.downloadAccent)
+                                PopupSpeedCol(s.upload, r.uploadMbps, unit, Modifier.weight(1f), p.accentSecondary)
                                 Column(modifier = Modifier.weight(0.9f), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(s.ping, style = MaterialTheme.typography.labelSmall, color = p.tertiaryText)
                                     Text(pingLabelText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = p.primaryText)
@@ -281,9 +281,8 @@ fun TestResultPopupOverlay(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(46.dp)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(CircleShape)
                                     .background(p.surfaceNested)
-                                    .border(BorderStroke(1.dp, p.border), RoundedCornerShape(14.dp))
                                     .tactileClick {
                                         val shareText = buildString {
                                             appendLine("PulseNet-SpeedTest · ${r.ispName}")
@@ -318,7 +317,7 @@ fun TestResultPopupOverlay(
                                 modifier = Modifier
                                     .weight(1.3f)
                                     .height(46.dp)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(CircleShape)
                                     .background(p.accent)
                                     .tactileClick { onDismiss() },
                                 contentAlignment = Alignment.Center
@@ -343,24 +342,29 @@ private fun PopupTagCell(label: String, value: String, modifier: Modifier = Modi
     val p = LocalPulsePalette.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(p.surfaceNested)
-            .border(BorderStroke(1.dp, p.border), RoundedCornerShape(12.dp))
             .padding(horizontal = 8.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = p.tertiaryText, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = p.tertiaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(modifier = Modifier.height(2.dp))
-        Text(value, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = p.primaryText, maxLines = 1)
+        Text(value, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = p.primaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
-private fun PopupSpeedCol(label: String, mbps: Double, unit: SpeedUnit, modifier: Modifier = Modifier) {
+private fun PopupSpeedCol(
+    label: String,
+    mbps: Double,
+    unit: SpeedUnit,
+    modifier: Modifier = Modifier,
+    valueColor: Color = LocalPulsePalette.current.primaryText
+) {
     val p = LocalPulsePalette.current
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = p.tertiaryText, maxLines = 1)
-        Text(formatSpeedPair(mbps, unit), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = p.primaryText, maxLines = 1)
-        Text("${formatNum(mbps * 0.125)} MB/s", style = MaterialTheme.typography.labelSmall, color = p.secondaryText, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = p.tertiaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(formatSpeedPair(mbps, unit), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = valueColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("${formatNum(mbps * 0.125)} MB/s", style = MaterialTheme.typography.labelSmall, color = p.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

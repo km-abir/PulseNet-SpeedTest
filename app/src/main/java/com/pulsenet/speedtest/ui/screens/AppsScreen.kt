@@ -166,11 +166,13 @@ fun AppsScreen(
                         .height(4.dp)
                         .clip(RoundedCornerShape(4.dp)),
                     color = p.accent,
-                    trackColor = p.surfaceNested
+                    trackColor = p.surfaceNested,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {}
                 )
             }
         }
-        HorizontalDivider(color = p.divider.copy(alpha = 0.55f))
+        HorizontalDivider(thickness = 0.5.dp, color = p.divider)
 
         LazyColumn(
             modifier = Modifier

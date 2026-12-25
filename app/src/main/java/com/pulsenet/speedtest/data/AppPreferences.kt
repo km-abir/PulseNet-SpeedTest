@@ -24,7 +24,6 @@ class AppPreferences(context: Context) {
             customBdixUrl = prefs.getString("custom_bdix_url", "") ?: "",
             uptimeHost = prefs.getString("uptime_host", "1.1.1.1") ?: "1.1.1.1",
             onboardingCompleted = prefs.getBoolean("onboarding_completed", false),
-            pureAmoled = prefs.getBoolean("pure_amoled", false),
             visualEffectsMode = runCatching { VisualEffectsMode.valueOf(vfx) }.getOrDefault(VisualEffectsMode.AUTO)
         )
     }
@@ -41,7 +40,6 @@ class AppPreferences(context: Context) {
             .putString("custom_bdix_url", s.customBdixUrl.trim())
             .putString("uptime_host", s.uptimeHost.trim().ifEmpty { "1.1.1.1" })
             .putBoolean("onboarding_completed", s.onboardingCompleted)
-            .putBoolean("pure_amoled", s.pureAmoled)
             .putString("visual_effects_mode", s.visualEffectsMode.name)
             .apply()
     }

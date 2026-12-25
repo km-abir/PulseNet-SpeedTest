@@ -20,7 +20,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -160,7 +159,7 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
             }
 
-            SideEffect {
+            LaunchedEffect(isDarkEffective) {
                 enableEdgeToEdge(
                     statusBarStyle = if (isDarkEffective) {
                         SystemBarStyle.dark(AndroidColor.TRANSPARENT)
@@ -179,7 +178,7 @@ class MainActivity : ComponentActivity() {
 
             PulseNetTheme(
                 themeMode = state.settings.themeMode,
-                pureAmoled = state.settings.pureAmoled
+                language = state.settings.language
             ) {
                 CompositionLocalProvider(LocalStrings provides strings) {
                     AnimatedContent(
@@ -282,17 +281,17 @@ private fun MainAppShell(
                 targetState = selectedTab,
                 transitionSpec = {
                     val forward = targetState > initialState
-                    (fadeIn(tween(240)) +
-                        slideInHorizontally(tween(290, easing = AppleEaseOut)) { w ->
-                            if (forward) (w * 0.08f).toInt() else -(w * 0.08f).toInt()
+                    (fadeIn(tween(260, easing = AppleEaseOut)) +
+                        slideInHorizontally(tween(320, easing = AppleEaseOut)) { w ->
+                            if (forward) (w * 0.11f).toInt() else -(w * 0.11f).toInt()
                         } +
-                        scaleIn(tween(290, easing = AppleEaseOut), initialScale = 0.965f))
+                        scaleIn(tween(320, easing = AppleEaseOut), initialScale = 0.955f))
                         .togetherWith(
-                            fadeOut(tween(170)) +
-                                slideOutHorizontally(tween(230, easing = AppleEaseOut)) { w ->
-                                    if (forward) -(w * 0.05f).toInt() else (w * 0.05f).toInt()
+                            fadeOut(tween(185)) +
+                                slideOutHorizontally(tween(240, easing = AppleEaseOut)) { w ->
+                                    if (forward) -(w * 0.06f).toInt() else (w * 0.06f).toInt()
                                 } +
-                                scaleOut(tween(210, easing = AppleEaseOut), targetScale = 0.985f)
+                                scaleOut(tween(220, easing = AppleEaseOut), targetScale = 0.98f)
                         )
                 },
                 label = "tab_transition",
@@ -306,6 +305,8 @@ private fun MainAppShell(
                         contentPadding = screenPadding,
                         onSelectCategory = vm::selectCategory,
                         onSelectServer = vm::selectServer,
+                        onEnableAutoServer = vm::enableAutoServer,
+                        onRefreshServers = { vm.discoverBestServers() },
                         onStartOrStop = vm::startOrStopSpeedTest,
                         onToggleUnit = {
                             val next = if (state.settings.speedUnit == SpeedUnit.MBPS) SpeedUnit.MB_S else SpeedUnit.MBPS
@@ -343,8 +344,8 @@ private fun MainAppShell(
                     3 -> ReportScreen(
                         state = state,
                         contentPadding = screenPadding,
-                        isVerifyingChecklist = state.isCheckingBdixNodes,
-                        onVerifyChecklist = vm::checkBdixNodes,
+                        isVerifyingChecklist = state.isCheckingBdixNodes || state.isCheckingGameCache,
+                        onVerifyChecklist = vm::verifyConnectionChecklist,
                         onDeleteHistory = vm::deleteHistoryItem,
                         onClearHistory = vm::clearHistory
                     )
@@ -358,7 +359,6 @@ private fun MainAppShell(
                         hasNotifications = hasNotifications,
                         onSetLanguage = vm::setLanguage,
                         onSetTheme = vm::setThemeMode,
-                        onSetPureAmoled = vm::setPureAmoled,
                         onSetVisualEffects = vm::setVisualEffectsMode,
                         onSetUnit = vm::setSpeedUnit,
                         onSetDuration = vm::setTestDuration,
@@ -381,10 +381,9 @@ private fun MainAppShell(
                 .padding(bottom = FloatingNavPillHeight + FloatingNavBottomMargin + 12.dp)
         ) { data ->
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = p.surfaceNested,
                 contentColor = p.primaryText,
-                border = BorderStroke(1.dp, p.border),
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp
             ) {
@@ -392,7 +391,7 @@ private fun MainAppShell(
                     snackbarData = data,
                     containerColor = p.surfaceNested,
                     contentColor = p.primaryText,
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(16.dp)
                 )
             }
         }

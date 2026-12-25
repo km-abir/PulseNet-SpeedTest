@@ -51,6 +51,7 @@ object CellularDiagnosticsProvider {
         "470-03" to "Banglalink",
         "470-04" to "Teletalk",
         "470-05" to "Citycell",
+        "470-06" to "Airtel",
         "470-07" to "Airtel",
         "470-09" to "Banglalink"
     )
@@ -173,19 +174,19 @@ object CellularDiagnosticsProvider {
                         mccMnc = formatMccMnc(cellOp)
                     }
                     channelLabel = "NRARFCN"
-                    val nrarfcn = id.nrarfcn.takeIf { it != UNAVAILABLE_INT && it >= 0 }
+                    val nrarfcn = id.nrarfcn.takeIf { it != UNAVAILABLE_INT && it > 0 }
                     channelNumber = nrarfcn
                     bandDisplay = resolveNrBand(id, nrarfcn)
 
                     cellIdLabel = "NCI"
-                    val nci = id.nci.takeIf { it != UNAVAILABLE_LONG && it >= 0L }
+                    val nci = id.nci.takeIf { it != UNAVAILABLE_LONG && it > 0L }
                     cellIdDisplay = nci?.toString() ?: "—"
 
                     pciLabel = "PCI"
                     pciDisplay = id.pci.takeIf { it != UNAVAILABLE_INT && it >= 0 }?.toString() ?: "—"
 
                     tacLabel = "TAC"
-                    tacDisplay = id.tac.takeIf { it != UNAVAILABLE_INT && it >= 0 }?.toString() ?: "—"
+                    tacDisplay = id.tac.takeIf { it != UNAVAILABLE_INT && it > 0 }?.toString() ?: "—"
                 }
                 if (sig != null) {
                     primarySignalLabel = "SS-RSRP"
@@ -213,7 +214,7 @@ object CellularDiagnosticsProvider {
                     mccMnc = extractLteMccMnc(id)
                 }
                 channelLabel = "EARFCN"
-                val earfcn = id.earfcn.takeIf { it != UNAVAILABLE_INT && it >= 0 }
+                val earfcn = id.earfcn.takeIf { it != UNAVAILABLE_INT && it > 0 }
                 channelNumber = earfcn
                 bandDisplay = resolveLteBand(id, earfcn)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -224,7 +225,7 @@ object CellularDiagnosticsProvider {
                 }
 
                 cellIdLabel = "CID / eNB"
-                val ci = id.ci.takeIf { it != UNAVAILABLE_INT && it >= 0 }
+                val ci = id.ci.takeIf { it != UNAVAILABLE_INT && it > 0 }
                 cellIdDisplay = if (ci != null) {
                     val enb = ci shr 8
                     val sector = ci and 0xFF
@@ -235,7 +236,7 @@ object CellularDiagnosticsProvider {
                 pciDisplay = id.pci.takeIf { it != UNAVAILABLE_INT && it >= 0 }?.toString() ?: "—"
 
                 tacLabel = "TAC"
-                tacDisplay = id.tac.takeIf { it != UNAVAILABLE_INT && it >= 0 }?.toString() ?: "—"
+                tacDisplay = id.tac.takeIf { it != UNAVAILABLE_INT && it > 0 }?.toString() ?: "—"
 
                 primarySignalLabel = "RSRP"
                 val rsrp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -258,9 +259,9 @@ object CellularDiagnosticsProvider {
 
                 signalQuality = rateRsrp(rsrp)
 
-                // LTE Timing Advance -> estimated distance ONLY when TA is valid (0..1282, != UNAVAILABLE)
+                // LTE Timing Advance -> estimated distance ONLY when TA is valid (ignore idle TA=0 on Wi-Fi standby)
                 val ta = sig.timingAdvance
-                if (ta != UNAVAILABLE_INT && ta in 0..1282) {
+                if (ta != UNAVAILABLE_INT && ta in 0..1282 && (ta > 0 || isCellularActive)) {
                     timingAdvance = ta
                     estimatedDistanceMeters = ta * 78
                 }
@@ -273,18 +274,18 @@ object CellularDiagnosticsProvider {
                     mccMnc = extractWcdmaMccMnc(id)
                 }
                 channelLabel = "UARFCN"
-                val uarfcn = id.uarfcn.takeIf { it != UNAVAILABLE_INT && it >= 0 }
+                val uarfcn = id.uarfcn.takeIf { it != UNAVAILABLE_INT && it > 0 }
                 channelNumber = uarfcn
                 bandDisplay = uarfcn?.let(::uarfcnToBand) ?: "Hidden by modem"
 
                 cellIdLabel = "CID"
-                cellIdDisplay = id.cid.takeIf { it != UNAVAILABLE_INT && it >= 0 }?.toString() ?: "—"
+                cellIdDisplay = id.cid.takeIf { it != UNAVAILABLE_INT && it > 0 }?.toString() ?: "—"
 
                 pciLabel = "PSC"
                 pciDisplay = id.psc.takeIf { it != UNAVAILABLE_INT && it >= 0 }?.toString() ?: "—"
 
                 tacLabel = "LAC"
-                tacDisplay = id.lac.takeIf { it != UNAVAILABLE_INT && it >= 0 }?.toString() ?: "—"
+                tacDisplay = id.lac.takeIf { it != UNAVAILABLE_INT && it > 0 }?.toString() ?: "—"
 
                 primarySignalLabel = "RSCP"
                 val rscp = sig.dbm.takeIf { it != UNAVAILABLE_INT && it in -125..-25 }
@@ -352,7 +353,7 @@ object CellularDiagnosticsProvider {
                                 sinrDb = normalizeLteRssnr(lteSig.rssnr)
                                 signalQuality = rateRsrp(primarySignalDbm)
                                 val ta = lteSig.timingAdvance
-                                if (ta != UNAVAILABLE_INT && ta in 0..1282) {
+                                if (ta != UNAVAILABLE_INT && ta in 0..1282 && (ta > 0 || isCellularActive)) {
                                     timingAdvance = ta
                                     estimatedDistanceMeters = ta * 78
                                 }
@@ -660,6 +661,9 @@ object CellularDiagnosticsProvider {
 
     private fun normalizeLteRssnr(raw: Int): Double? {
         if (raw == UNAVAILABLE_INT) return null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return raw.takeIf { it in -20..30 }?.toDouble()
+        }
         return when {
             raw in -20..30 -> raw.toDouble()
             raw in -200..300 -> raw / 10.0
