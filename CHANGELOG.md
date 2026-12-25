@@ -7,6 +7,7 @@ All notable changes to **PulseNet-SpeedTest** (`com.pulsenet.speedtest`) are doc
 - **UI & Typography Refresh:** Blue matte theme on pure `#000000` AMOLED dark mode, Inter + Hind Siliguri typography, morphing GO speed hero, and tightened Haze 2.2.0 Liquid Glass bottom navigation pill for stronger legibility over scrolled cards.
 - **Singapore Default Raw Speed:** Prioritizes Singapore submarine routes (`OVHcloud SG`, `DataPacket SG`, `Singtel SG`) for Auto Raw Speed with Mumbai/Chennai regional fallback, excludes long-haul servers from Auto ping sweeps, unlocks Android TCP window auto-tuning, scales international streams (`8 DL / 6 UL`), and labels tabs `Raw Speed` and `Cache Speed / BDIX`.
 - **Cellular Diagnostics Integration:** Refined cellular radio card layout and dual-SIM telemetry display alongside Wi-Fi quality diagnostics.
+- **In-App Update Checker:** Zero-server GitHub Releases update detector with mandatory changelog popup, direct APK download link, release-page button, and a manual `Check Update` button in Settings.
 - **Stability & Layout Polish:** Fixed Android 16 DEX `VerifyError` by converting `AppStrings` to an `@Immutable interface`, stacked ISP/Server rows on the Speed tab, kept the summary card synced with active selected servers, and shortened the Apps tab subtitle.
 
 ## [1.0.0] - 2026-12-24

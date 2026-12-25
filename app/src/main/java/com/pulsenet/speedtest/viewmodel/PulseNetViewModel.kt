@@ -9,6 +9,7 @@ import android.net.NetworkCapabilities
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.pulsenet.speedtest.BuildConfig
 import com.pulsenet.speedtest.data.*
 import com.pulsenet.speedtest.i18n.AppLanguage
 import com.pulsenet.speedtest.network.*
@@ -87,7 +88,9 @@ data class MainUiState(
     val scanProgress: Float = 0f,
     val history: List<SpeedResult> = emptyList(),
     val qualityBreakdown: QualityScoreBreakdown = QualityScorer.compute(null, null, null, null),
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val availableUpdate: AppUpdateInfo? = null,
+    val updateCheckStatus: UpdateCheckStatus = UpdateCheckStatus.IDLE
 )
 
 class PulseNetViewModel(application: Application) : AndroidViewModel(application) {
@@ -99,6 +102,7 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
     private val diagnosticsEngine = DiagnosticsEngine()
     private val blockCheckEngine = BlockCheckEngine()
     private val gameCacheEngine = GameCacheEngine(application)
+    private val updateChecker = AppUpdateChecker()
     private val detectedHardware: DeviceHardwareProfile = DevicePerformanceDetector.detect(application)
 
     private val _uiState = MutableStateFlow(MainUiState(hardwareProfile = detectedHardware))
@@ -114,6 +118,8 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
     private var gameCacheJob: Job? = null
     private var uptimeJob: Job? = null
     private var blockScanJob: Job? = null
+    private var updateCheckJob: Job? = null
+    private var lastAutoUpdateCheckMs: Long = 0L
     private val singleSiteJobs = CopyOnWriteArrayList<Job>()
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var lastObservedTransport: ActiveTransport? = null
@@ -177,6 +183,7 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
                 }
                 startNetworkObserver()
                 refreshNetworkInfo(triggerWifiScan = false)
+                checkForAppUpdate(manual = false)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {
@@ -1341,6 +1348,53 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
         return QualityScorer.compute(raw, cacheBdix, routerScore, unblockRate)
     }
 
+    fun checkForAppUpdate(manual: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!manual && lastAutoUpdateCheckMs > 0L && now - lastAutoUpdateCheckMs < 30 * 60_000L) {
+            return
+        }
+        if (!manual) lastAutoUpdateCheckMs = now
+        updateCheckJob?.cancel()
+        if (manual) {
+            _uiState.update { it.copy(updateCheckStatus = UpdateCheckStatus.CHECKING) }
+        }
+        updateCheckJob = viewModelScope.launch {
+            try {
+                when (val outcome = updateChecker.checkForUpdate(BuildConfig.VERSION_NAME)) {
+                    is UpdateCheckOutcome.UpdateAvailable -> {
+                        _uiState.update {
+                            it.copy(
+                                availableUpdate = outcome.info,
+                                updateCheckStatus = UpdateCheckStatus.UPDATE_AVAILABLE
+                            )
+                        }
+                    }
+                    is UpdateCheckOutcome.UpToDate -> {
+                        _uiState.update {
+                            it.copy(
+                                availableUpdate = null,
+                                updateCheckStatus = UpdateCheckStatus.UP_TO_DATE
+                            )
+                        }
+                    }
+                    UpdateCheckOutcome.Failed -> {
+                        _uiState.update {
+                            it.copy(
+                                updateCheckStatus = if (manual) UpdateCheckStatus.FAILED else it.updateCheckStatus
+                            )
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                if (manual) {
+                    _uiState.update { it.copy(updateCheckStatus = UpdateCheckStatus.FAILED) }
+                }
+            }
+        }
+    }
+
     override fun onCleared() {
         super.onCleared()
         stopNetworkObserver()
@@ -1354,6 +1408,7 @@ class PulseNetViewModel(application: Application) : AndroidViewModel(application
         gameCacheJob?.cancel()
         uptimeJob?.cancel()
         blockScanJob?.cancel()
+        updateCheckJob?.cancel()
         singleSiteJobs.forEach { it.cancel() }
         singleSiteJobs.clear()
     }

@@ -474,3 +474,21 @@ data class AppSettings(
     val onboardingCompleted: Boolean = false,
     val visualEffectsMode: VisualEffectsMode = VisualEffectsMode.AUTO
 )
+
+enum class UpdateCheckStatus {
+    IDLE,
+    CHECKING,
+    UP_TO_DATE,
+    UPDATE_AVAILABLE,
+    FAILED
+}
+
+@Immutable
+data class AppUpdateInfo(
+    val currentVersion: String,
+    val latestVersion: String,
+    val releaseTitle: String,
+    val changelogItems: List<String>,
+    val releasePageUrl: String,
+    val apkDownloadUrl: String? = null
+)

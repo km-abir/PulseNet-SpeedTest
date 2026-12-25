@@ -52,6 +52,7 @@ import com.pulsenet.speedtest.i18n.stringsFor
 import com.pulsenet.speedtest.ui.components.FloatingNavBottomMargin
 import com.pulsenet.speedtest.ui.components.FloatingNavPillHeight
 import com.pulsenet.speedtest.ui.components.FloatingNavScrollClearance
+import com.pulsenet.speedtest.ui.components.MandatoryUpdateDialog
 import com.pulsenet.speedtest.ui.components.NavItem
 import com.pulsenet.speedtest.ui.components.PulseBottomNavBar
 import com.pulsenet.speedtest.ui.components.TestResultPopupOverlay
@@ -117,8 +118,11 @@ class MainActivity : ComponentActivity() {
                         Lifecycle.Event.ON_PAUSE -> pausedOnce = true
                         Lifecycle.Event.ON_STOP -> vm.onAppBackgrounded()
                         Lifecycle.Event.ON_RESUME -> {
-                            if (pausedOnce && vm.uiState.value.settings.onboardingCompleted) {
-                                vm.refreshNetworkInfo(triggerWifiScan = false)
+                            if (pausedOnce) {
+                                if (vm.uiState.value.settings.onboardingCompleted) {
+                                    vm.refreshNetworkInfo(triggerWifiScan = false)
+                                }
+                                vm.checkForAppUpdate(manual = false)
                             }
                         }
                         else -> Unit
@@ -211,6 +215,10 @@ class MainActivity : ComponentActivity() {
                                 onRequestPermissions = { permLauncher.launch(requiredPermissions()) }
                             )
                         }
+                    }
+
+                    state.availableUpdate?.let { updateInfo ->
+                        MandatoryUpdateDialog(updateInfo = updateInfo)
                     }
                 }
             }
@@ -365,6 +373,7 @@ private fun MainAppShell(
                         onSetThreads = vm::setParallelThreads,
                         onSaveCustomEndpoints = vm::saveCustomEndpoints,
                         onRequestPermissions = onRequestPermissions,
+                        onCheckUpdate = { vm.checkForAppUpdate(manual = true) },
                         onShowMessage = showMessage
                     )
                 }

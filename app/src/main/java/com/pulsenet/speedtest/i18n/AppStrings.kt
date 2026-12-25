@@ -331,6 +331,20 @@ interface AppStrings {
     val serversDiscovering: String
     val noServersFound: String
     val bdixShort: String
+
+    // In-App GitHub Release Updater
+    val updateRequiredTitle: String
+    val updateRequiredDesc: String
+    val updateChangelogTitle: String
+    val updateDownloadBtn: String
+    val updateReleasePageBtn: String
+    val updateMandatoryNote: String
+    val updateDefaultBullet1: String
+    val updateDefaultBullet2: String
+    val checkForUpdatesBtn: String
+    val checkingUpdatesLabel: String
+    val upToDateLabel: String
+    val updateCheckFailedLabel: String
 }
 
 object EnglishStrings : AppStrings {
@@ -640,6 +654,19 @@ object EnglishStrings : AppStrings {
     override val serversDiscovering = "Finding best server…"
     override val noServersFound = "No matching servers"
     override val bdixShort = "Cache/BDIX"
+
+    override val updateRequiredTitle = "Update Required"
+    override val updateRequiredDesc = "A newer version of PulseNet-SpeedTest is available with bug fixes, security improvements, and stability updates. Please update to continue."
+    override val updateChangelogTitle = "What's New"
+    override val updateDownloadBtn = "Update Now · Download APK"
+    override val updateReleasePageBtn = "Open GitHub Release Page"
+    override val updateMandatoryNote = "Mandatory update · Direct download from GitHub Releases"
+    override val updateDefaultBullet1 = "Important bug fixes and stability improvements"
+    override val updateDefaultBullet2 = "Security updates and server routing enhancements"
+    override val checkForUpdatesBtn = "Check Update"
+    override val checkingUpdatesLabel = "Checking…"
+    override val upToDateLabel = "Up to date"
+    override val updateCheckFailedLabel = "Could not check — check internet"
 }
 
 object BanglaStrings : AppStrings {
@@ -949,6 +976,19 @@ object BanglaStrings : AppStrings {
     override val serversDiscovering = "সেরা সার্ভার খোঁজা হচ্ছে…"
     override val noServersFound = "কোনো সার্ভার পাওয়া যায়নি"
     override val bdixShort = "Cache/BDIX"
+
+    override val updateRequiredTitle = "নতুন আপডেট প্রয়োজন"
+    override val updateRequiredDesc = "বাগ ফিক্স, সিকিউরিটি আপডেট ও আরও ভালো স্টেবিলিটির জন্য PulseNet-SpeedTest-এর নতুন ভার্সন এসেছে। অ্যাপ ব্যবহার চালিয়ে যেতে অনুগ্রহ করে আপডেট করুন।"
+    override val updateChangelogTitle = "নতুন আপডেটে যা থাকছে"
+    override val updateDownloadBtn = "আপডেট করুন · APK ডাউনলোড"
+    override val updateReleasePageBtn = "GitHub রিলিজ পেজ দেখুন"
+    override val updateMandatoryNote = "বাধ্যতামূলক আপডেট · সরাসরি GitHub Releases থেকে ডাউনলোড"
+    override val updateDefaultBullet1 = "গুরুত্বপূর্ণ বাগ ফিক্স ও স্টেবিলিটি উন্নতি"
+    override val updateDefaultBullet2 = "সিকিউরিটি আপডেট ও সার্ভার রাউটিং উন্নতি"
+    override val checkForUpdatesBtn = "আপডেট চেক"
+    override val checkingUpdatesLabel = "চেক হচ্ছে…"
+    override val upToDateLabel = "সর্বশেষ ভার্সন চালু আছে"
+    override val updateCheckFailedLabel = "চেক করা যায়নি — ইন্টারনেট দেখুন"
 }
 
 fun stringsFor(lang: AppLanguage): AppStrings = when (lang) {
